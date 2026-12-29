@@ -6,15 +6,43 @@ from io import BytesIO
 import json, os, re
 from datetime import datetime
 
-API_KEY = "AIzaSy..."
-YOUR_UPI_ID = "9876543210@ybl"
-YOUR_WHATSAPP_NUMBER = "+91 9876543210"
-SECRET_ACCESS_CODE = "PRO2026"
+API_KEY = "AQ.Ab8RN6KikgLxJ7_BTKNKt6oUGmAEgDGB2nsoLazkkLZDX8xxjw"
+YOUR_UPI_ID = "9392584169-2@axl"
+YOUR_WHATSAPP_NUMBER = "+91 9392584169"
+SECRET_ACCESS_CODE = "Shasta"
 
 client = genai.Client(api_key=API_KEY)
 USER_DB_FILE = "users_db.json"
 SCRIPTS_FOLDER = "saved_scripts"
 os.makedirs(SCRIPTS_FOLDER, exist_ok=True)
+
+# కస్టమ్ క్రియేటివ్ SVG లోగో (Cinema Film + Golden Pen Nib + AI Spark)
+CUSTOM_LOGO_HTML = """
+<div style="display: flex; align-items: center; gap: 14px; background: linear-gradient(135deg, #141E30, #243B55); padding: 16px 20px; border-radius: 14px; border: 1px solid #FFD70055; margin-bottom: 18px; box-shadow: 0 4px 15px rgba(0,0,0,0.25);">
+    <svg width="58" height="58" viewBox="0 0 100 100" xmlns="http://w3.org">
+        <defs>
+            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FFE066"/>
+                <stop offset="100%" stop-color="#D4AF37"/>
+            </linearGradient>
+        </defs>
+        <circle cx="50" cy="50" r="46" fill="#0F172A" stroke="url(#goldGrad)" stroke-width="3.5"/>
+        <circle cx="50" cy="50" r="36" fill="none" stroke="#FFD700" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <path d="M50 18 L66 56 L50 78 L34 56 Z" fill="url(#goldGrad)"/>
+        <line x1="50" y1="45" x2="50" y2="78" stroke="#0F172A" stroke-width="2.5"/>
+        <circle cx="50" cy="45" r="4" fill="#0F172A"/>
+        <path d="M76 20 L78 26 L84 28 L78 30 L76 36 L74 30 L68 28 L74 26 Z" fill="#38BDF8"/>
+    </svg>
+    <div>
+        <div style="font-size: 26px; font-weight: 800; color: #FFD700; letter-spacing: 0.5px; line-height: 1.2;">
+            చిత్రగుప్త <span style="color: #FFFFFF;">CHITRAGUPTA AI</span>
+        </div>
+        <div style="font-size: 13px; color: #CBD5E1; margin-top: 3px;">
+            🎙️ Voice &amp; Text Multi-Language Movie Script Studio
+        </div>
+    </div>
+</div>
+"""
 
 def load_users():
     if os.path.exists(USER_DB_FILE):
@@ -39,13 +67,14 @@ def save_script(user_name, genre, text):
         f.write(text)
     return fname
 
-st.set_page_config(page_title="Chitragupta AI", page_icon="🎬", layout="centered")
+st.set_page_config(page_title="Chitragupta AI Studio", page_icon="✒️", layout="centered")
 for k, v in [("logged_in", False), ("current_user", {}), ("script", ""), ("fname", "script.txt")]:
     if k not in st.session_state:
         st.session_state[k] = v
 
 if not st.session_state.logged_in:
-    st.title("🎬 చిత్రగుప్త (Chitragupta) AI స్టూడియో")
+    st.markdown(CUSTOM_LOGO_HTML, unsafe_allow_html=True)
+    st.markdown("వెల్కమ్! యాప్ వాడుకోవడానికి దయచేసి లాగిన్ అవ్వండి లేదా కొత్త అకౌంట్ క్రియేట్ చేసుకోండి.")
     t1, t2 = st.tabs(["🔑 లాగిన్ (Login)", "📝 కొత్త అకౌంట్ (Create Account)"])
     db = load_users()
     with t1:
@@ -97,7 +126,7 @@ else:
             st.session_state.current_user["is_pro"] = True
         is_pro = st.session_state.current_user.get("is_pro", False)
 
-    st.title("🎬 చిత్రగుప్త (Chitragupta) AI మూవీ స్క్రిప్ట్ యాప్")
+    st.markdown(CUSTOM_LOGO_HTML, unsafe_allow_html=True)
     st.success("👑 ప్రీమియం అకౌంట్ యాక్టివ్!") if is_pro else st.warning("🆓 ఉచిత ప్లాన్ (తెలుగు & ఇంగ్లీష్ మాత్రమే ఫ్రీ).")
 
     langs = ["Auto-Detect (మాట్లాడిన భాషలోనే)", "English", "Telugu", "Hindi", "Tamil", "Kannada", "Malayalam", "Marathi", "Bengali", "Gujarati", "Punjabi", "Odia", "Urdu", "Assamese", "Sanskrit", "Konkani", "Maithili", "Manipuri", "Nepali", "Bodo", "Dogri", "Kashmiri", "Santali", "Sindhi", "Tanglish", "Hinglish"]
