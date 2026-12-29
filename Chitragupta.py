@@ -11,10 +11,10 @@ from datetime import datetime
 # =========================================================
 # 1. మీ బిజినెస్ & API వివరాలు (ఇక్కడ ఈ 4 లైన్లు మాత్రమే మార్చండి)
 # =========================================================
-API_KEY = "AIzaSy..."  # <-- 1. మీ Google Gemini API Key ఇక్కడ పేస్ట్ చేయండి
-YOUR_UPI_ID = "9876543210@ybl"  # <-- 2. మీ PhonePe UPI ID ఇవ్వండి
-YOUR_WHATSAPP_NUMBER = "+91 9876543210"  # <-- 3. మీ WhatsApp నంబర్
-SECRET_ACCESS_CODE = "PRO2026"  # <-- 4. మీ ప్రీమియం పాస్‌వర్డ్
+API_KEY = "AQ.Ab8RN6KikgLxJ7_BTKNKt6oUGmAEgDGB2nsoLazkkLZDX8xxjw"  # <--1. మీ Google Gemini API Key ఇక్కడ పేస్ట్ చేయండి
+YOUR_UPI_ID = "9392584169-2@axl"  # <-- 2. మీ PhonePe UPI ID ఇవ్వండి
+YOUR_WHATSAPP_NUMBER = "+91 9392584169"  # <-- 3. మీ WhatsApp నంబర్
+SECRET_ACCESS_CODE = "Shasta"  # <-- 4. మీ ప్రీమియం పాస్‌వర్డ్
 
 client = genai.Client(api_key=API_KEY)
 USER_DB_FILE = "users_db.json"
