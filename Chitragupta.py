@@ -9,21 +9,19 @@ import re
 from datetime import datetime
 
 # =========================================================
-
-API_KEY = "AQ.Ab8RN6KikgLxJ7_BTKNKt6oUGmAEgDGB2nsoLazkkLZDX8xxjw"  # <-- 1. మీ Google Gemini API Key ఇక్కడ పేస్ట్ చేయండి
-YOUR_UPI_ID = "9392584169-2@axl"  # <-- 2. మీ PhonePe UPI ID ఇవ్వండి (ఉదా: మీనంబర్@ybl)
-YOUR_WHATSAPP_NUMBER = "+91 9392584169"  # <-- 3. కస్టమర్లు రసీదు పంపడానికి మీ WhatsApp నంబర్
-SECRET_ACCESS_CODE = "Shasta"  # <-- 4. డబ్బులు కట్టిన వారికి మీరు ఇచ్చే పాస్‌వర్డ్
+# 1. మీ బిజినెస్ & API వివరాలు (ఇక్కడ ఈ 4 లైన్లు మాత్రమే మార్చండి)
+# =========================================================
+API_KEY = "AIzaSy..."  # <-- 1. మీ Google Gemini API Key ఇక్కడ పేస్ట్ చేయండి
+YOUR_UPI_ID = "9876543210@ybl"  # <-- 2. మీ PhonePe UPI ID ఇవ్వండి
+YOUR_WHATSAPP_NUMBER = "+91 9876543210"  # <-- 3. మీ WhatsApp నంబర్
+SECRET_ACCESS_CODE = "PRO2026"  # <-- 4. మీ ప్రీమియం పాస్‌వర్డ్
 
 client = genai.Client(api_key=API_KEY)
 USER_DB_FILE = "users_db.json"
 SCRIPTS_FOLDER = "saved_scripts"
 
-
 if not os.path.exists(SCRIPTS_FOLDER):
     os.makedirs(SCRIPTS_FOLDER)
-
-# =========================================================
 
 def load_users():
     if os.path.exists(USER_DB_FILE):
@@ -36,7 +34,7 @@ def save_users(users):
         json.dump(users, f, indent=4, ensure_ascii=False)
 
 def generate_fixed_upi_qr(upi_id, amount, note):
-    upi_url = f"upi://pay?pa={upi_id}&pn=AI_Movie_Script_Pro&am={amount}&cu=INR&tn={note}"
+    upi_url = f"upi://pay?pa={upi_id}&pn=Chitragupta_AI&am={amount}&cu=INR&tn={note}"
     qr = qrcode.make(upi_url)
     buf = BytesIO()
     qr.save(buf, format="PNG")
@@ -51,9 +49,7 @@ def auto_save_script_to_folder(user_name, genre, script_text):
         f.write(script_text)
     return filename, filepath
 
-# =========================================================
-
-st.set_page_config(page_title="AI Movie Script Pro", page_icon="🎬", layout="centered")
+st.set_page_config(page_title="Chitragupta AI - Movie Script Studio", page_icon="🎬", layout="centered")
 
 if "logged_in" not in st.session_state:
     st.session_state.logged_in = False
@@ -62,13 +58,10 @@ if "current_user" not in st.session_state:
 if "generated_script" not in st.session_state:
     st.session_state.generated_script = ""
 if "generated_filename" not in st.session_state:
-    st.session_state.generated_filename = "movie_script.txt"
+    st.session_state.generated_filename = "chitragupta_script.txt"
 
-# =========================================================
-# 3. లాగిన్ & కొత్త అకౌంట్ క్రియేషన్ పేజీ (Login / Sign Up)
-# =========================================================
 if not st.session_state.logged_in:
-    st.title("🎬 AI మూవీ స్క్రిప్ట్ స్టూడియో")
+    st.title("🎬 చిత్రగుప్త (Chitragupta) AI స్టూడియో")
     st.markdown("వెల్కమ్! యాప్ వాడుకోవడానికి దయచేసి లాగిన్ అవ్వండి లేదా కొత్త అకౌంట్ క్రియేట్ చేసుకోండి.")
     
     auth_tab1, auth_tab2 = st.tabs(["🔑 లాగిన్ (Login)", "📝 కొత్త అకౌంట్ (Create Account)"])
@@ -85,7 +78,7 @@ if not st.session_state.logged_in:
                 st.session_state.current_user = users_db[email_key]
                 st.rerun()
             else:
-                st.error("❌ ఈమెయిల్ లేదా పాస్‌వర్డ్ తప్పుగా ఉంది! కొత్తవారైతే పక్కన 'Create Account' లో రిజిస్టర్ అవ్వండి.")
+                st.error("❌ ఈమెయిల్ లేదా పాస్‌వర్డ్ తప్పుగా ఉంది! కొత్తవారైతే 'Create Account' లో రిజిస్టర్ అవ్వండి.")
 
     with auth_tab2:
         reg_name = st.text_input("మీ పూర్తి పేరు (Full Name):")
@@ -112,14 +105,11 @@ if not st.session_state.logged_in:
                     "is_pro": False
                 }
                 save_users(users_db)
-                st.success("🎉 మీ అకౌంట్ విజయవంతంగా క్రియేట్ అయింది! ఇప్పుడు 'Login' ట్యాబ్‌లోకి వెళ్లి లాగిన్ అవ్వండి.")
-
-# =========================================================
+                st.success("🎉 మీ అకౌంట్ క్రియేట్ అయింది! ఇప్పుడు 'Login' ట్యాబ్‌లోకి వెళ్లి లాగిన్ అవ్వండి.")
 
 else:
     user = st.session_state.current_user
     users_db = load_users()
-    
     
     with st.sidebar:
         st.markdown(f"### 👋 నమస్కారం, {user['name']}!")
@@ -147,7 +137,7 @@ else:
             amount_to_pay = "1000"
             plan_note = f"Yearly_1000_{user['phone']}"
             
-        st.info(f"🔒 ఈ QR స్కాన్ చేస్తే ఖచ్చితంగా **₹{amount_to_pay}** మాత్రమే కట్ అవుతుంది (అమౌంట్ మార్చడానికి కుదరదు).")
+        st.info(f"🔒 ఈ QR స్కాన్ చేస్తే ఖచ్చితంగా **₹{amount_to_pay}** మాత్రమే కట్ అవుతుంది.")
         
         qr_image = generate_fixed_upi_qr(YOUR_UPI_ID, amount_to_pay, plan_note)
         st.image(qr_image, caption=f"Scan & Pay Exactly ₹{amount_to_pay} via PhonePe/GPay", use_container_width=True)
@@ -163,45 +153,71 @@ else:
             
         is_pro = st.session_state.current_user.get("is_pro", False)
 
-    
-    st.title("🎬 ఆల్-ఇన్-వన్ AI మూవీ స్క్రిప్ట్ యాప్")
+    st.title("🎬 చిత్రగుప్త (Chitragupta) AI మూవీ స్క్రిప్ట్ యాప్")
     
     if is_pro:
-        st.success("👑 ప్రీమియం మెంబర్‌షిప్ యాక్టివ్! మీకు అన్ని భారతీయ భాషలు మరియు ఫీచర్లు అన్‌లాక్ అయ్యాయి.")
+        st.success("👑 ప్రీమియం మెంబర్‌షిప్ యాక్టివ్! మీకు అన్ని భారతీయ భాషలు అన్‌లాక్ అయ్యాయి.")
     else:
         st.warning("🆓 ఉచిత (Free) ప్లాన్: ప్రస్తుతం తెలుగు & ఇంగ్లీష్ మాత్రమే ఫ్రీ. అన్ని భాషల కోసం ఎడమవైపు ప్లాన్ ఎంచుకోండి.")
+
+    all_languages = [
+        "Auto-Detect: Same as Spoken/Typed Language",
+        "English", "Telugu", "Hindi", "Tamil", "Kannada", "Malayalam",
+        "Marathi", "Bengali", "Gujarati", "Punjabi", "Odia", "Urdu",
+        "Assamese", "Sanskrit", "Konkani", "Maithili", "Manipuri",
+        "Nepali", "Bodo", "Dogri", "Kashmiri", "Santali", "Sindhi",
+        "Tanglish", "Hinglish"
+    ]
 
     col1, col2 = st.columns(2)
     with col1:
         genre = st.selectbox(
             "సినిమా జానర్ (Genre):", 
-            ["Mass Action", "Comedy", "Suspense Thriller", "Love Story", "Sci-Fi", "Horror", "Family Drama", "Historical / Mythological"]
+            ["Mass Action", "Comedy", "Suspense Thriller", "Love Story", "Sci-Fi", "Horror", "Family Drama", "Historical"]
         )
     with col2:
-        output_lang = st.selectbox(
-            "ఏ భాషలో టైప్/స్క్రిప్ట్ కావాలి?:", 
-            [
-                "Auto-Detect: Same as Spoken/Typed Language (మీరు మాట్లాడిన/టైప్ చేసిన భాషలోనే)",
-                "English (ఇంగ్లీష్ - Spoken/Typed or Translated)",
-                "Telugu (తెలుగు - Spoken/Typed or Translated)",
-                "Hindi (हिन्दी - Spoken/Typed or Translated)",
-                "Tamil (தமிழ் - Spoken/Typed or Translated)",
-                "Kannada (ಕನ್ನಡ - Spoken/Typed or Translated)",
-                "Malayalam (മലയാളം - Spoken/Typed or Translated)",
-                "Marathi (मराठी - Spoken/Typed or Translated)",
-                "Bengali (বাংলা - Spoken/Typed or Translated)",
-                "Gujarati (ગુજરાતી - Spoken/Typed or Translated)",
-                "Punjabi (ਪੰਜਾਬੀ - Spoken/Typed or Translated)",
-                "Odia (ଓଡ଼ିଆ - Spoken/Typed or Translated)",
-                "Urdu (اردو - Spoken/Typed or Translated)",
-                "Assamese (অসমীয়া - Spoken/Typed or Translated)",
-                "Sanskrit (संस्कृतम् - Spoken/Typed or Translated)",
-                "Konkani (कोंकणी - Spoken/Typed or Translated)",
-                "Maithili (मैथिली - Spoken/Typed or Translated)",
-                "Manipuri / Meitei (মৈতৈলোন্ - Spoken/Typed or Translated)",
-                "Nepali (नेपाली - Spoken/Typed or Translated)",
-                "Bodo (बर' - Spoken/Typed or Translated)",
-                "Dogri (डोगरी - Spoken/Typed or Translated)",
-                "Kashmiri (कॉशुर - Spoken/Typed or Translated)",
-                "Santali (ᱥᱟᱱᱛᱟᱲᱤ - Spoken/Typed or Translated)",
-                "Sindhi (سنڌي - Spoken/Typed or Translated)",
+        output_lang = st.selectbox("ఏ భాషలో టైప్/స్క్రిప్ట్ కావాలి?:", all_languages)
+
+    st.markdown("---")
+    tab1, tab2 = st.tabs(["🎙️ వాయిస్ ద్వారా (Voice Recording)", "⌨️ టైపింగ్ ద్వారా (Text Input)"])
+
+    audio_value = None
+    text_idea = ""
+
+    with tab1:
+        st.info("ఏ భాషలోనైనా మైక్ నొక్కి మీ కథ చెప్పండి:")
+        audio_value = st.audio_input("రికార్డ్ చేయడానికి మైక్ బటన్ నొక్కండి")
+        if audio_value:
+            st.audio(audio_value)
+
+    with tab2:
+        text_idea = st.text_area("మీ కథ ఐడియా లేదా సీన్ వివరాలు ఇక్కడ టైప్ చేయండి:", height=150)
+
+    st.markdown("---")
+
+    if st.button("🚀 ట్రాన్స్‌లేట్ చేసి స్క్రిప్ట్ తయారు చేయండి", use_container_width=True):
+        free_allowed = ["Auto-Detect: Same as Spoken/Typed Language", "English", "Telugu"]
+        
+        if not is_pro and output_lang not in free_allowed:
+            st.error("🔒 మిగిలిన అన్ని భారతీయ భాషల ఫీచర్ కేవలం ప్రీమియం మెంబర్లకు మాత్రమే! దయచేసి ఎడమవైపు QR స్కాన్ చేసి అప్‌గ్రేడ్ అవ్వండి.")
+        else:
+            if "Auto-Detect" in output_lang:
+                lang_rule = "Detect the exact language spoken or typed by the user and write the entire output in that SAME language and native script."
+            else:
+                lang_rule = f"Translate/adapt the user's input and write the entire output strictly in {output_lang} using its proper native script."
+
+            base_prompt = f"""
+            You are an expert Indian and Global movie scriptwriter, translator, and director.
+            Genre: {genre}
+            Language Rule: {lang_rule}
+            First provide a clear transcription/translation under '### 🗣️ మీ మాటల అనువాదం:' and then write a gripping movie scene under '### 🎬 పూర్తి సినిమా స్క్రిప్ట్:' with Scene Heading (INT./EXT.), Visual Action, and Dialogues.
+            """
+
+            if audio_value is not None:
+                with st.spinner("AI మీ వాయిస్ విని స్క్రిప్ట్ రాస్తోంది..."):
+                    try:
+                        audio_bytes = audio_value.read()
+                        response = client.models.generate_content(
+                            model="gemini-2.5-flash",
+                            contents=[types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav"), base_prompt]
+                        )
