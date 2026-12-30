@@ -3,46 +3,123 @@ from google import genai
 from google.genai import types
 import qrcode
 from io import BytesIO
-import json, os, re
+import json
+import os
+import re
+import tempfile
 from datetime import datetime
+from fpdf import FPDF
+from gtts import gTTS
+from PIL import Image, ImageDraw, ImageFont
 
-API_KEY = "AQ.Ab8RN6KikgLxJ7_BTKNKt6oUGmAEgDGB2nsoLazkkLZDX8xxjw"
+try:
+    from moviepy.editor import ImageClip, AudioFileClip, concatenate_videoclips
+except ImportError:
+    from moviepy import ImageClip, AudioFileClip, concatenate_videoclips
+
+st.set_page_config(
+    page_title="Chitragupta AI Studio",
+    page_icon="✒️",
+    layout="centered",
+    initial_sidebar_state="collapsed"
+)
+
+HIDE_STREAMLIT_STYLE = (
+    "<style>"
+    "#MainMenu {visibility: hidden;}"
+    "header {visibility: hidden;}"
+    "footer {visibility: hidden;}"
+    ".stDeployButton {display: none;}"
+    "[data-testid='stToolbar'] {visibility: hidden !important;}"
+    "[data-testid='stDecoration'] {display: none !important;}"
+    "[data-testid='stStatusWidget'] {visibility: hidden !important;}"
+    ".block-container {padding-top: 1.5rem !important; padding-bottom: 1.5rem !important;}"
+    "</style>"
+)
+st.markdown(HIDE_STREAMLIT_STYLE, unsafe_allow_html=True)
+
+API_KEY = st.secrets.get("GEMINI_API_KEY", "AQ.Ab8RN6KikgLxJ7_BTKNKt6oUGmAEgDGB2nsoLazkkLZDX8xxjw")
 YOUR_UPI_ID = "9392584169-2@axl"
 YOUR_WHATSAPP_NUMBER = "+91 9392584169"
-SECRET_ACCESS_CODE = "Shasta"
+PRO_ACCESS_CODE = "Shasta"
+LEARNING_ACCESS_CODE = "Shasta6000"
 
 client = genai.Client(api_key=API_KEY)
 USER_DB_FILE = "users_db.json"
 SCRIPTS_FOLDER = "saved_scripts"
 os.makedirs(SCRIPTS_FOLDER, exist_ok=True)
 
-# కస్టమ్ క్రియేటివ్ SVG లోగో (Cinema Film + Golden Pen Nib + AI Spark)
-CUSTOM_LOGO_HTML = """
-<div style="display: flex; align-items: center; gap: 14px; background: linear-gradient(135deg, #141E30, #243B55); padding: 16px 20px; border-radius: 14px; border: 1px solid #FFD70055; margin-bottom: 18px; box-shadow: 0 4px 15px rgba(0,0,0,0.25);">
-    <svg width="58" height="58" viewBox="0 0 100 100" xmlns="http://w3.org">
-        <defs>
-            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#FFE066"/>
-                <stop offset="100%" stop-color="#D4AF37"/>
-            </linearGradient>
-        </defs>
-        <circle cx="50" cy="50" r="46" fill="#0F172A" stroke="url(#goldGrad)" stroke-width="3.5"/>
-        <circle cx="50" cy="50" r="36" fill="none" stroke="#FFD700" stroke-width="1.5" stroke-dasharray="5,4"/>
-        <path d="M50 18 L66 56 L50 78 L34 56 Z" fill="url(#goldGrad)"/>
-        <line x1="50" y1="45" x2="50" y2="78" stroke="#0F172A" stroke-width="2.5"/>
-        <circle cx="50" cy="45" r="4" fill="#0F172A"/>
-        <path d="M76 20 L78 26 L84 28 L78 30 L76 36 L74 30 L68 28 L74 26 Z" fill="#38BDF8"/>
-    </svg>
-    <div>
-        <div style="font-size: 26px; font-weight: 800; color: #FFD700; letter-spacing: 0.5px; line-height: 1.2;">
-            చిత్రగుప్త <span style="color: #FFFFFF;">CHITRAGUPTA AI</span>
-        </div>
-        <div style="font-size: 13px; color: #CBD5E1; margin-top: 3px;">
-            🎙️ Voice &amp; Text Multi-Language Movie Script Studio
-        </div>
-    </div>
-</div>
-"""
+CUSTOM_LOGO_HTML = (
+    '<div style="display: flex; align-items: center; gap: 14px; '
+    'background: linear-gradient(135deg, #141E30, #243B55); padding: 16px 20px; '
+    'border-radius: 14px; border: 1px solid #FFD70055; margin-bottom: 18px; '
+    'box-shadow: 0 4px 15px rgba(0,0,0,0.25);">'
+    '<svg width="58" height="58" viewBox="0 0 100 100" xmlns="http://w3.org">'
+    '<defs><linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">'
+    '<stop offset="0%" stop-color="#FFE066"/><stop offset="100%" stop-color="#D4AF37"/>'
+    '</linearGradient></defs>'
+    '<circle cx="50" cy="50" r="46" fill="#0F172A" stroke="url(#goldGrad)" stroke-width="3.5"/>'
+    '<circle cx="50" cy="50" r="36" fill="none" stroke="#FFD700" stroke-width="1.5" stroke-dasharray="5,4"/>'
+    '<path d="M50 18 L66 56 L50 78 L34 56 Z" fill="url(#goldGrad)"/>'
+    '<line x1="50" y1="45" x2="50" y2="78" stroke="#0F172A" stroke-width="2.5"/>'
+    '<circle cx="50" cy="45" r="4" fill="#0F172A"/>'
+    '<path d="M76 20 L78 26 L84 28 L78 30 L76 36 L74 30 L68 28 L74 26 Z" fill="#38BDF8"/>'
+    '</svg>'
+    '<div>'
+    '<div style="font-size: 26px; font-weight: 800; color: #FFD700; letter-spacing: 0.5px; line-height: 1.2;">'
+    'CHITRAGUPTA <span style="color: #FFFFFF;">AI STUDIO</span>'
+    '</div>'
+    '<div style="font-size: 13px; color: #CBD5E1; margin-top: 3px;">'
+    'Voice &amp; Text Movie Script &amp; Screenplay Master Academy'
+    '</div></div></div>'
+)
+
+MASTER_CURRICULUM = [
+    "Lesson 01: Story Seed, Core Premise & High-Concept Logline",
+    "Lesson 02: Central Theme, Moral Argument & Core Dramatic Conflict",
+    "Lesson 03: Genre Mechanics, Audience Psychology & Commercial Pulse",
+    "Lesson 04: Character Web, Hero-Opponent Dynamics, Flaws & Transformation Arc",
+    "Lesson 05: Synopsis & One-Page Narrative Treatment",
+    "Lesson 06: Three-Act Paradigm (Setup, Confrontation, Resolution, Plot Points & Midpoint)",
+    "Lesson 07: The 22 Structural Building Blocks & 15 Commercial Story Beats",
+    "Lesson 08: Scenario Building & Scene-by-Scene Step Outline (Index Cards)",
+    "Lesson 09: Narrative Complexity, Subplots, Mid-Movie Twists & Interval Bang",
+    "Lesson 10: Scene Architecture, Visual Storytelling, Pacing & Subtext",
+    "Lesson 11: Dialogue Craft (Emotional Depth, Rhythm, Subtext & High-Impact Punch Lines)",
+    "Lesson 12: Master Script Formatting (INT./EXT., Visual Action, Transitions & Industry Rules)",
+    "Lesson 13: Script Doctoring, Rewriting & Elevating Weak Scenes",
+    "Lesson 14: Complete End-to-End Master Blueprint (From Raw Seed to Final Screenplay)"
+]
+
+PURE_CRAFT_DIRECTIVE = (
+    "You are an elite Film Academy Dean and Master Screenwriter. "
+    "Teach using the deepest, most practical screenwriting methodologies covering: "
+    "- 3-Act dramatic structure, inciting incidents, plot points, midpoints, and climax architecture. "
+    "- Deep character construction: psychological and moral flaws, conscious desire vs subconscious need, "
+    "symmetrical opponent design, 22 structural story steps, and 15 beat-sheet pacing. "
+    "- Commercial & emotional cinema craft: powerful story seeds, family and human sentiment, "
+    "high-voltage dramatic tension, interval-bang engineering, mass-appeal punch dialogues, and audience emotional payoff. "
+    "- Scene-level value shifts, turning points, visual subtext, and industry-standard master scene formatting. "
+    "STRICT NEGATIVE CONSTRAINT: "
+    "NEVER mention any real-world screenwriting author names, theorist names, or book titles "
+    "(do NOT mention Syd Field, John Truby, Paruchuri Gopala Krishna, Robert McKee, Blake Snyder, Joseph Campbell, or any book titles). "
+    "Present all concepts seamlessly as pure, timeless principles of cinema craft."
+)
+
+LANG_TTS_MAP = {
+    "Telugu": "te",
+    "English": "en",
+    "Hindi": "hi",
+    "Tamil": "ta",
+    "Kannada": "kn",
+    "Malayalam": "ml",
+    "Marathi": "mr",
+    "Bengali": "bn",
+    "Gujarati": "gu",
+    "Tanglish": "en",
+    "Hinglish": "hi"
+}
+
 
 def load_users():
     if os.path.exists(USER_DB_FILE):
@@ -50,15 +127,18 @@ def load_users():
             return json.load(f)
     return {}
 
+
 def save_users(users):
     with open(USER_DB_FILE, "w", encoding="utf-8") as f:
         json.dump(users, f, indent=4, ensure_ascii=False)
+
 
 def generate_qr(upi_id, amount, note):
     qr = qrcode.make(f"upi://pay?pa={upi_id}&pn=Chitragupta_AI&am={amount}&cu=INR&tn={note}")
     buf = BytesIO()
     qr.save(buf, format="PNG")
     return buf.getvalue()
+
 
 def save_script(user_name, genre, text):
     clean = re.sub(r'[^a-zA-Z0-9]', '_', user_name)
@@ -67,100 +147,107 @@ def save_script(user_name, genre, text):
         f.write(text)
     return fname
 
-st.set_page_config(page_title="Chitragupta AI Studio", page_icon="✒️", layout="centered")
-for k, v in [("logged_in", False), ("current_user", {}), ("script", ""), ("fname", "script.txt")]:
+
+def create_pdf_bytes(title, content):
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_auto_page_break(auto=True, margin=15)
+    pdf.set_font("Arial", "B", 16)
+    safe_title = title.encode("latin-1", "replace").decode("latin-1")
+    pdf.multi_cell(0, 10, safe_title)
+    pdf.ln(5)
+    pdf.set_font("Arial", "", 11)
+    safe_content = content.encode("latin-1", "replace").decode("latin-1")
+    pdf.multi_cell(0, 7, safe_content)
+    return pdf.output(dest="S").encode("latin-1")
+
+
+def text_to_audio_bytes(text, lang_code="en"):
+    clean_text = re.sub(r'[#*`_>-]', ' ', text)
+    clean_text = re.sub(r'\s+', ' ', clean_text).strip()[:2500]
+    buf = BytesIO()
+    try:
+        tts = gTTS(text=clean_text, lang=lang_code, slow=False)
+    except Exception:
+        tts = gTTS(text=clean_text, lang="en", slow=False)
+    tts.write_to_fp(buf)
+    buf.seek(0)
+    return buf.getvalue()
+
+
+def build_ai_lecture_video(slides_data, tts_lang="en"):
+    temp_dir = tempfile.mkdtemp()
+    clips = []
+    width, height = 1280, 720
+
+    for idx, slide in enumerate(slides_data):
+        title = slide.get("title", f"Slide {idx+1}")
+        bullets = slide.get("bullets", [])
+        narration = slide.get("narration", title)
+
+        img = Image.new("RGB", (width, height), color=(15, 23, 42))
+        draw = ImageDraw.Draw(img)
+        draw.rectangle([30, 30, width - 30, height - 30], outline=(255, 215, 0), width=4)
+        draw.rectangle([30, 30, width - 30, 130], fill=(30, 41, 59))
+
+        try:
+            title_font = ImageFont.truetype("arial.ttf", 34)
+            body_font = ImageFont.truetype("arial.ttf", 26)
+        except Exception:
+            title_font = ImageFont.load_default()
+            body_font = ImageFont.load_default()
+
+        draw.text((60, 60), f"Slide {idx+1}: {title[:55]}", fill=(255, 215, 0), font=title_font)
+
+        y_pos = 175
+        for b in bullets[:6]:
+            wrapped = [b[i:i+75] for i in range(0, len(b), 75)]
+            for line_i, w_line in enumerate(wrapped):
+                prefix = "- " if line_i == 0 else "   "
+                draw.text((70, y_pos), f"{prefix}{w_line}", fill=(241, 245, 249), font=body_font)
+                y_pos += 40
+            y_pos += 15
+
+        img_path = os.path.join(temp_dir, f"slide_{idx}.png")
+        img.save(img_path)
+
+        audio_path = os.path.join(temp_dir, f"audio_{idx}.mp3")
+        try:
+            tts = gTTS(text=narration, lang=tts_lang, slow=False)
+            tts.save(audio_path)
+        except Exception:
+            tts = gTTS(text=title, lang="en", slow=False)
+            tts.save(audio_path)
+
+        audio_clip = AudioFileClip(audio_path)
+        img_clip = ImageClip(img_path).set_duration(audio_clip.duration + 0.5).set_audio(audio_clip)
+        clips.append(img_clip)
+
+    final_video = concatenate_videoclips(clips, method="compose")
+    out_video_path = os.path.join(temp_dir, "screenplay_lecture.mp4")
+    final_video.write_videofile(out_video_path, fps=24, codec="libx264", audio_codec="aac", verbose=False, logger=None)
+
+    with open(out_video_path, "rb") as vf:
+        return vf.read()
+
+
+defaults = {
+    "logged_in": False,
+    "current_user": {},
+    "script": "",
+    "fname": "script.txt",
+    "current_lesson_idx": 0,
+    "lesson_book": "",
+    "lesson_slides": [],
+    "lesson_lang": "Telugu",
+    "slide_idx": 0,
+    "lesson_video": None,
+    "practical_out": "",
+    "doubt_history": []
+}
+for k, v in defaults.items():
     if k not in st.session_state:
         st.session_state[k] = v
 
 if not st.session_state.logged_in:
     st.markdown(CUSTOM_LOGO_HTML, unsafe_allow_html=True)
-    st.markdown("వెల్కమ్! యాప్ వాడుకోవడానికి దయచేసి లాగిన్ అవ్వండి లేదా కొత్త అకౌంట్ క్రియేట్ చేసుకోండి.")
-    t1, t2 = st.tabs(["🔑 లాగిన్ (Login)", "📝 కొత్త అకౌంట్ (Create Account)"])
-    db = load_users()
-    with t1:
-        le = st.text_input("ఈమెయిల్ (Email):", key="le")
-        lp = st.text_input("పాస్‌వర్డ్ (Password):", type="password", key="lp")
-        if st.button("లాగిన్ 🚀", use_container_width=True):
-            ek = le.strip().lower()
-            if ek in db and db[ek]["password"] == lp:
-                st.session_state.logged_in = True
-                st.session_state.current_user = db[ek]
-                st.rerun()
-            else:
-                st.error("❌ ఈమెయిల్ లేదా పాస్‌వర్డ్ తప్పు!")
-    with t2:
-        rn = st.text_input("పూర్తి పేరు:")
-        re_mail = st.text_input("ఈమెయిల్:")
-        rph = st.text_input("10 అంకెల ఫోన్ నంబర్:", max_chars=10)
-        rp = st.text_input("పాస్‌వర్డ్:", type="password")
-        if st.button("అకౌంట్ క్రియేట్ చేయండి ✅", use_container_width=True):
-            ek = re_mail.strip().lower()
-            if not rn.strip() or "@" not in ek or not re.match(r"^[6-9]\d{9}$", rph.strip()) or not rp:
-                st.error("❌ అన్ని వివరాలు సరిగ్గా నింపండి!")
-            elif ek in db:
-                st.error("⚠️ ఈ ఈమెయిల్‌తో ఇప్పటికే అకౌంట్ ఉంది!")
-            else:
-                db[ek] = {"name": rn.strip(), "email": ek, "phone": rph.strip(), "password": rp, "is_pro": False}
-                save_users(db)
-                st.success("🎉 అకౌంట్ క్రియేట్ అయింది! ఇప్పుడు 'Login' లో లాగిన్ అవ్వండి.")
-else:
-    user = st.session_state.current_user
-    db = load_users()
-    with st.sidebar:
-        st.markdown(f"### 👋 {user['name']}")
-        st.caption(f"📧 {user['email']} | 📱 {user['phone']}")
-        if st.button("🚪 లాగౌట్", use_container_width=True):
-            st.session_state.logged_in = False
-            st.session_state.script = ""
-            st.rerun()
-        st.markdown("---")
-        st.header("👑 మెంబర్‌షిప్ ప్లాన్స్")
-        plan = st.radio("ప్లాన్ ఎంచుకోండి:", ["Monthly - ₹200", "Yearly - ₹1000"])
-        amt = "200" if "200" in plan else "1000"
-        st.image(generate_qr(YOUR_UPI_ID, amt, f"Plan_{amt}_{user['phone']}"), caption=f"Scan & Pay Exactly ₹{amt}")
-        st.caption(f"పేమెంట్ స్క్రీన్‌షాట్ WhatsApp ({YOUR_WHATSAPP_NUMBER}) కి పంపి కోడ్ పొందండి.")
-        code = st.text_input("యాక్సెస్ కోడ్:", type="password")
-        if code == SECRET_ACCESS_CODE:
-            db[user["email"]]["is_pro"] = True
-            save_users(db)
-            st.session_state.current_user["is_pro"] = True
-        is_pro = st.session_state.current_user.get("is_pro", False)
-
-    st.markdown(CUSTOM_LOGO_HTML, unsafe_allow_html=True)
-    st.success("👑 ప్రీమియం అకౌంట్ యాక్టివ్!") if is_pro else st.warning("🆓 ఉచిత ప్లాన్ (తెలుగు & ఇంగ్లీష్ మాత్రమే ఫ్రీ).")
-
-    langs = ["Auto-Detect (మాట్లాడిన భాషలోనే)", "English", "Telugu", "Hindi", "Tamil", "Kannada", "Malayalam", "Marathi", "Bengali", "Gujarati", "Punjabi", "Odia", "Urdu", "Assamese", "Sanskrit", "Konkani", "Maithili", "Manipuri", "Nepali", "Bodo", "Dogri", "Kashmiri", "Santali", "Sindhi", "Tanglish", "Hinglish"]
-    c1, c2 = st.columns(2)
-    genre = c1.selectbox("జానర్ (Genre):", ["Mass Action", "Comedy", "Thriller", "Love Story", "Sci-Fi", "Horror", "Drama"])
-    out_lang = c2.selectbox("భాష (Language):", langs)
-
-    t_voice, t_text = st.tabs(["🎙️ వాయిస్ (Voice)", "⌨️ టైపింగ్ (Text)"])
-    audio_val = t_voice.audio_input("మైక్ నొక్కి మాట్లాడండి")
-    txt_val = t_text.text_area("కథ ఐడియా టైప్ చేయండి:", height=120)
-
-    if st.button("🚀 స్క్రిప్ట్ తయారు చేయండి", use_container_width=True):
-        if not is_pro and out_lang not in ["Auto-Detect (మాట్లాడిన భాషలోనే)", "English", "Telugu"]:
-            st.error("🔒 మిగిలిన భాషలు ప్రీమియం మెంబర్లకు మాత్రమే!")
-        else:
-            l_rule = "Detect the spoken/typed language and write in that SAME language." if "Auto-Detect" in out_lang else f"Translate and write strictly in {out_lang}."
-            prompt = f"Expert movie scriptwriter. Genre: {genre}. Rule: {l_rule}. First write '### 🗣️ అనువాదం:' then '### 🎬 సినిమా స్క్రిప్ట్:' with Scene Heading, Action, and Dialogues."
-            try:
-                if audio_val:
-                    with st.spinner("AI వాయిస్ విని స్క్రిప్ట్ రాస్తోంది..."):
-                        res = client.models.generate_content(model="gemini-2.5-flash", contents=[types.Part.from_bytes(data=audio_val.read(), mime_type="audio/wav"), prompt])
-                elif txt_val.strip():
-                    with st.spinner("AI స్క్రిప్ట్ రాస్తోంది..."):
-                        res = client.models.generate_content(model="gemini-2.5-flash", contents=f"{prompt}\n\nIdea: {txt_val}")
-                else:
-                    st.warning("⚠️ దయచేసి మాట్లాడండి లేదా టైప్ చేయండి!")
-                    st.stop()
-                st.session_state.script = res.text
-                st.session_state.fname = save_script(user["name"], genre.replace(" ", "_"), res.text)
-                st.success("✅ స్క్రిప్ట్ సిద్ధమైంది!")
-            except Exception as e:
-                st.error(f"ఎర్రర్: {e}")
-
-    if st.session_state.script:
-        st.markdown("---")
-        st.write(st.session_state.script)
-        st.download_button("📥 Files లోకి డౌన్‌లోడ్ చేయండి (.txt)", st.session_state.script, st.session_state.fname, use_container_width=True)
