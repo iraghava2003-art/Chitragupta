@@ -1,4 +1,7 @@
 streamlit
 google-genai
-qrcode
+qrcode[pil]
 pillow
+fpdf
+gTTS
+moviepy<2.0.0
