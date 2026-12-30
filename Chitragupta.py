@@ -3,244 +3,266 @@ from google import genai
 from google.genai import types
 import qrcode
 from io import BytesIO
-import json
-import os
-import re
-import tempfile
+import json, os, re, hashlib, base64, zipfile
 from datetime import datetime
-from fpdf import FPDF
-from gtts import gTTS
-from PIL import Image, ImageDraw, ImageFont
 
-try:
-    from moviepy.editor import ImageClip, AudioFileClip, concatenate_videoclips
-except ImportError:
-    from moviepy import ImageClip, AudioFileClip, concatenate_videoclips
-
-st.set_page_config(
-    page_title="Chitragupta AI Studio",
-    page_icon="✒️",
-    layout="centered",
-    initial_sidebar_state="collapsed"
-)
-
-HIDE_STREAMLIT_STYLE = (
-    "<style>"
-    "#MainMenu {visibility: hidden;}"
-    "header {visibility: hidden;}"
-    "footer {visibility: hidden;}"
-    ".stDeployButton {display: none;}"
-    "[data-testid='stToolbar'] {visibility: hidden !important;}"
-    "[data-testid='stDecoration'] {display: none !important;}"
-    "[data-testid='stStatusWidget'] {visibility: hidden !important;}"
-    ".block-container {padding-top: 1.5rem !important; padding-bottom: 1.5rem !important;}"
-    "</style>"
-)
-st.markdown(HIDE_STREAMLIT_STYLE, unsafe_allow_html=True)
-
-try:
-    API_KEY = st.secrets["GEMINI_API_KEY"]
-except Exception:
-    API_KEY = "AQ.Ab8RN6KikgLxJ7_BTKNKt6oUGmAEgDGB2nsoLazkkLZDX8xxjw"
-
+# ==========================================
+# 1. CONFIGURATION & SECRETS
+# ==========================================
+API_KEY = st.secrets.get("GEMINI_API_KEY", "AQ.Ab8RN6KikgLxJ7_BTKNKt6oUGmAEgDGB2nsoLazkkLZDX8xxjw")
 YOUR_UPI_ID = "9392584169-2@axl"
 YOUR_WHATSAPP_NUMBER = "+91 9392584169"
+
 PRO_ACCESS_CODE = "Shasta"
-LEARNING_ACCESS_CODE = "Shasta6000"
+ACADEMY_ACCESS_CODE = "Shasta6000"
 
 client = genai.Client(api_key=API_KEY)
 USER_DB_FILE = "users_db.json"
 SCRIPTS_FOLDER = "saved_scripts"
 os.makedirs(SCRIPTS_FOLDER, exist_ok=True)
 
-CUSTOM_LOGO_HTML = (
-    '<div style="display: flex; align-items: center; gap: 14px; '
-    'background: linear-gradient(135deg, #141E30, #243B55); padding: 16px 20px; '
-    'border-radius: 14px; border: 1px solid #FFD70055; margin-bottom: 18px; '
-    'box-shadow: 0 4px 15px rgba(0,0,0,0.25);">'
-    '<svg width="58" height="58" viewBox="0 0 100 100" xmlns="http://w3.org">'
-    '<defs><linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">'
-    '<stop offset="0%" stop-color="#FFE066"/><stop offset="100%" stop-color="#D4AF37"/>'
-    '</linearGradient></defs>'
-    '<circle cx="50" cy="50" r="46" fill="#0F172A" stroke="url(#goldGrad)" stroke-width="3.5"/>'
-    '<circle cx="50" cy="50" r="36" fill="none" stroke="#FFD700" stroke-width="1.5" stroke-dasharray="5,4"/>'
-    '<path d="M50 18 L66 56 L50 78 L34 56 Z" fill="url(#goldGrad)"/>'
-    '<line x1="50" y1="45" x2="50" y2="78" stroke="#0F172A" stroke-width="2.5"/>'
-    '<circle cx="50" cy="45" r="4" fill="#0F172A"/>'
-    '<path d="M76 20 L78 26 L84 28 L78 30 L76 36 L74 30 L68 28 L74 26 Z" fill="#38BDF8"/>'
-    '</svg>'
-    '<div>'
-    '<div style="font-size: 26px; font-weight: 800; color: #FFD700; letter-spacing: 0.5px; line-height: 1.2;">'
-    'CHITRAGUPTA <span style="color: #FFFFFF;">AI STUDIO</span>'
-    '</div>'
-    '<div style="font-size: 13px; color: #CBD5E1; margin-top: 3px;">'
-    'Voice &amp; Text Movie Script &amp; Screenplay Master Academy'
-    '</div></div></div>'
-)
+st.set_page_config(page_title="Chitragupta Studio | AI Screenwriting App", page_icon="🔥", layout="wide")
 
-MASTER_CURRICULUM = [
-    "Lesson 01: Story Seed, Core Premise & High-Concept Logline",
-    "Lesson 02: Central Theme, Moral Argument & Core Dramatic Conflict",
-    "Lesson 03: Genre Mechanics, Audience Psychology & Commercial Pulse",
-    "Lesson 04: Character Web, Hero-Opponent Dynamics, Flaws & Transformation Arc",
-    "Lesson 05: Synopsis & One-Page Narrative Treatment",
-    "Lesson 06: Three-Act Paradigm (Setup, Confrontation, Resolution, Plot Points & Midpoint)",
-    "Lesson 07: The 22 Structural Building Blocks & 15 Commercial Story Beats",
-    "Lesson 08: Scenario Building & Scene-by-Scene Step Outline (Index Cards)",
-    "Lesson 09: Narrative Complexity, Subplots, Mid-Movie Twists & Interval Bang",
-    "Lesson 10: Scene Architecture, Visual Storytelling, Pacing & Subtext",
-    "Lesson 11: Dialogue Craft (Emotional Depth, Rhythm, Subtext & High-Impact Punch Lines)",
-    "Lesson 12: Master Script Formatting (INT./EXT., Visual Action, Transitions & Industry Rules)",
-    "Lesson 13: Script Doctoring, Rewriting & Elevating Weak Scenes",
-    "Lesson 14: Complete End-to-End Master Blueprint (From Raw Seed to Final Screenplay)"
-]
+# ==========================================
+# 2. CREATIVE LOGO (GOLDEN PEN WITH FIRE) & STUDIO UI CSS
+# ==========================================
+FIRE_PEN_SVG = """
+<svg width="56" height="56" viewBox="0 0 120 120" xmlns="http://w3.org">
+    <defs>
+        <linearGradient id="goldNib" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FFF099"/>
+            <stop offset="50%" stop-color="#FFD700"/>
+            <stop offset="100%" stop-color="#B8860B"/>
+        </linearGradient>
+        <linearGradient id="fireGrad" x1="50%" y1="100%" x2="50%" y2="0%">
+            <stop offset="0%" stop-color="#FF3D00"/>
+            <stop offset="55%" stop-color="#FF9100"/>
+            <stop offset="100%" stop-color="#FFEA00"/>
+        </linearGradient>
+        <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="3" result="blur" />
+            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+        </filter>
+    </defs>
+    <circle cx="60" cy="62" r="52" fill="#0B0F19" stroke="url(#goldNib)" stroke-width="3.5"/>
+    <circle cx="60" cy="62" r="44" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="4,4"/>
+    <path d="M60 8 C46 26, 36 40, 44 58 C48 48, 54 44, 54 54 C54 38, 66 32, 64 20 C76 34, 82 48, 74 62 C84 50, 82 28, 60 8 Z" 
+          fill="url(#fireGrad)" filter="url(#glow)"/>
+    <path d="M60 28 L80 68 L68 96 L52 96 L40 68 Z" fill="url(#goldNib)" stroke="#78350F" stroke-width="1.5"/>
+    <line x1="60" y1="28" x2="60" y2="66" stroke="#0B0F19" stroke-width="2.5"/>
+    <circle cx="60" cy="66" r="4.5" fill="#0B0F19"/>
+    <rect x="50" y="96" width="20" height="7" rx="2" fill="#D97706"/>
+</svg>
+"""
 
-PURE_CRAFT_DIRECTIVE = (
-    "You are an elite Film Academy Dean and Master Screenwriter. "
-    "Teach using the deepest, most practical screenwriting methodologies covering: "
-    "- 3-Act dramatic structure, inciting incidents, plot points, midpoints, and climax architecture. "
-    "- Deep character construction: psychological and moral flaws, conscious desire vs subconscious need, "
-    "symmetrical opponent design, 22 structural story steps, and 15 beat-sheet pacing. "
-    "- Commercial & emotional cinema craft: powerful story seeds, family and human sentiment, "
-    "high-voltage dramatic tension, interval-bang engineering, mass-appeal punch dialogues, and audience emotional payoff. "
-    "- Scene-level value shifts, turning points, visual subtext, and industry-standard master scene formatting. "
-    "STRICT NEGATIVE CONSTRAINT: "
-    "NEVER mention any real-world screenwriting author names, theorist names, or book titles "
-    "(do NOT mention Syd Field, John Truby, Paruchuri Gopala Krishna, Robert McKee, Blake Snyder, Joseph Campbell, or any book titles). "
-    "Present all concepts seamlessly as pure, timeless principles of cinema craft."
-)
+CUSTOM_LOGO_HTML = f"""
+<div style="display: flex; align-items: center; gap: 14px; padding: 6px 4px; margin-bottom: 8px;">
+    {FIRE_PEN_SVG}
+    <div>
+        <div style="font-size: 20px; font-weight: 900; letter-spacing: 0.6px; background: linear-gradient(90deg, #FFD700, #FF8C00); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.15;">
+            CHITRAGUPTA AI
+        </div>
+        <div style="font-size: 11px; color: #94A3B8; font-weight: 600; letter-spacing: 0.4px;">
+            ✦ PRO FILM STUDIO &amp; ACADEMY
+        </div>
+    </div>
+</div>
+"""
 
-LANG_TTS_MAP = {
-    "Telugu": "te",
-    "English": "en",
-    "Hindi": "hi",
-    "Tamil": "ta",
-    "Kannada": "kn",
-    "Malayalam": "ml",
-    "Marathi": "mr",
-    "Bengali": "bn",
-    "Gujarati": "gu",
-    "Tanglish": "en",
-    "Hinglish": "hi"
-}
+APP_CSS = """
+<style>
+    @import url('https://googleapis.com');
 
-def load_users():
-    if os.path.exists(USER_DB_FILE):
-        with open(USER_DB_FILE, "r", encoding="utf-8") as f:
-            return json.load(f)
-    return {}
+    .stApp {
+        background: radial-gradient(circle at top right, #171E2E 0%, #0D111A 100%);
+        color: #F1F5F9;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+    }
 
-def save_users(users):
-    with open(USER_DB_FILE, "w", encoding="utf-8") as f:
-        json.dump(users, f, indent=4, ensure_ascii=False)
+    section[data-testid="stSidebar"] {
+        background-color: #131824 !important;
+        border-right: 1px solid #263044;
+    }
 
-def generate_qr(upi_id, amount, note):
-    qr = qrcode.make(f"upi://pay?pa={upi_id}&pn=Chitragupta_AI&am={amount}&cu=INR&tn={note}")
+    .app-install-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: linear-gradient(90deg, #1E293B 0%, #0F172A 100%);
+        border: 1px solid #F59E0B66;
+        border-radius: 12px;
+        padding: 12px 20px;
+        margin-bottom: 18px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .script-paper {
+        background-color: #FFFFFF;
+        color: #111111;
+        font-family: 'Courier Prime', 'Courier New', monospace;
+        padding: 48px 56px;
+        border-radius: 6px;
+        box-shadow: 0 14px 36px rgba(0,0,0,0.65);
+        max-width: 860px;
+        margin: 15px auto;
+        line-height: 1.65;
+        white-space: pre-wrap;
+        border-top: 6px solid #F59E0B;
+    }
+
+    .studio-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #1A2234;
+        padding: 14px 22px;
+        border-radius: 10px;
+        border: 1px solid #2E3A52;
+        margin-bottom: 16px;
+    }
+
+    .sb-card {
+        background: #1A2234;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        padding: 18px;
+        margin-bottom: 16px;
+        box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+    }
+
+    .sb-frame {
+        background: linear-gradient(135deg, #0B0F19, #1E293B);
+        border: 1px dashed #F59E0B;
+        border-radius: 8px;
+        padding: 18px;
+        text-align: center;
+        margin-bottom: 12px;
+        color: #FDE68A;
+        font-family: 'Courier Prime', monospace;
+        font-size: 13px;
+    }
+
+    .video-player-box {
+        background: linear-gradient(145deg, #090D16, #131B2E);
+        border: 2px solid #F59E0B;
+        border-radius: 14px;
+        padding: 28px;
+        margin: 15px 0;
+        box-shadow: 0 14px 34px rgba(0,0,0,0.7);
+    }
+
+    .book-page-box {
+        background: #FFFDF9;
+        color: #1E293B;
+        font-family: 'Georgia', serif;
+        padding: 42px 52px;
+        border-radius: 8px;
+        border-left: 8px solid #EA580C;
+        box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+        line-height: 1.8;
+        font-size: 16px;
+        white-space: pre-wrap;
+    }
+
+    .stButton>button {
+        border-radius: 8px;
+        font-weight: 700;
+        transition: all 0.2s ease;
+    }
+</style>
+"""
+st.markdown(APP_CSS, unsafe_allow_html=True)
+
+# ==========================================
+# 3. APP DOWNLOADER PACKAGE GENERATOR (WITH FIRE PEN LOGO)
+# ==========================================
+def build_installable_app_zip():
     buf = BytesIO()
-    qr.save(buf, format="PNG")
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("Chitragupta_App_Logo.svg", FIRE_PEN_SVG.strip())
+
+        svg_b64 = base64.b64encode(FIRE_PEN_SVG.strip().encode("utf-8")).decode("utf-8")
+        manifest = {
+            "name": "Chitragupta AI Screenwriting Studio",
+            "short_name": "Chitragupta AI",
+            "start_url": ".",
+            "display": "standalone",
+            "background_color": "#0D111A",
+            "theme_color": "#F59E0B",
+            "icons": [
+                {
+                    "src": f"data:image/svg+xml;base64,{svg_b64}",
+                    "sizes": "512x512",
+                    "type": "image/svg+xml"
+                }
+            ]
+        }
+        zf.writestr("manifest.json", json.dumps(manifest, indent=4))
+
+        launcher_html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chitragupta AI Studio App</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,{svg_b64}">
+<link rel="manifest" href="manifest.json">
+<style>
+  body {{ margin:0; background:#0D111A; color:#F8FAFC; font-family:sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; text-align:center; }}
+  .card {{ background:#1A2234; padding:40px; border-radius:16px; border:1px solid #F59E0B; max-width:440px; box-shadow:0 12px 32px rgba(0,0,0,0.6); }}
+  h1 {{ color:#FFD700; margin-top:16px; }}
+  p {{ color:#CBD5E1; line-height:1.6; }}
+  code {{ background:#0B0F19; padding:8px 14px; border-radius:6px; display:block; margin:14px 0; color:#38BDF8; }}
+</style>
+</head>
+<body>
+  <div class="card">
+    {FIRE_PEN_SVG}
+    <h1>CHITRAGUPTA AI STUDIO</h1>
+    <p>App Package Installed Successfully in your Device Files!</p>
+    <p>To launch the local studio engine, run:</p>
+    <code>streamlit run app.py</code>
+  </div>
+</body>
+</html>"""
+        zf.writestr("Chitragupta_Studio_App.html", launcher_html)
+        zf.writestr("requirements.txt", "streamlit\ngoogle-genai\nqrcode\npillow\n")
+
+        if os.path.exists(__file__):
+            with open(__file__, "r", encoding="utf-8") as src:
+                zf.writestr("app.py", src.read())
+
     return buf.getvalue()
 
-def save_script(user_name, genre, text):
-    clean = re.sub(r'[^a-zA-Z0-9]', '_', user_name)
-    fname = f"{clean}_{genre}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
-    with open(os.path.join(SCRIPTS_FOLDER, fname), "w", encoding="utf-8") as f:
-        f.write(text)
-    return fname
+def render_top_app_download_banner():
+    col_b1, col_b2 = st.columns([3.2, 1.3])
+    with col_b1:
+        st.markdown("""
+        <div class="app-install-bar">
+            <div>
+                <span style="color:#FBBF24; font-weight:800; font-size:14px;">📲 INSTALL CHITRAGUPTA STUDIO APP</span><br>
+                <span style="color:#94A3B8; font-size:12px;">Download the complete App Package with Custom Fire-Pen Logo directly into your Device Files.</span>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+    with col_b2:
+        st.markdown("<div style='height:6px'></div>", unsafe_allow_html=True)
+        st.download_button(
+            label="⬇️ Download App (.zip)",
+            data=build_installable_app_zip(),
+            file_name="Chitragupta_AI_Studio_App.zip",
+            mime="application/zip",
+            use_container_width=True,
+            type="primary"
+        )
 
-def create_pdf_bytes(title, content):
-    pdf = FPDF()
-    pdf.add_page()
-    pdf.set_auto_page_break(auto=True, margin=15)
-    pdf.set_font("Arial", "B", 16)
-    safe_title = title.encode("latin-1", "replace").decode("latin-1")
-    pdf.multi_cell(0, 10, safe_title)
-    pdf.ln(5)
-    pdf.set_font("Arial", "", 11)
-    safe_content = content.encode("latin-1", "replace").decode("latin-1")
-    pdf.multi_cell(0, 7, safe_content)
-    return pdf.output(dest="S").encode("latin-1")
-
-def text_to_audio_bytes(text, lang_code="en"):
-    clean_text = re.sub(r'[#*`_>-]', ' ', text)
-    clean_text = re.sub(r'\s+', ' ', clean_text).strip()[:2500]
-    buf = BytesIO()
-    try:
-        tts = gTTS(text=clean_text, lang=lang_code, slow=False)
-    except Exception:
-        tts = gTTS(text=clean_text, lang="en", slow=False)
-    tts.write_to_fp(buf)
-    buf.seek(0)
-    return buf.getvalue()
-
-def build_ai_lecture_video(slides_data, tts_lang="en"):
-    temp_dir = tempfile.mkdtemp()
-    clips = []
-    width, height = 1280, 720
-
-    for idx, slide in enumerate(slides_data):
-        title = slide.get("title", f"Slide {idx+1}")
-        bullets = slide.get("bullets", [])
-        narration = slide.get("narration", title)
-
-        img = Image.new("RGB", (width, height), color=(15, 23, 42))
-        draw = ImageDraw.Draw(img)
-        draw.rectangle([30, 30, width - 30, height - 30], outline=(255, 215, 0), width=4)
-        draw.rectangle([30, 30, width - 30, 130], fill=(30, 41, 59))
-
-        try:
-            title_font = ImageFont.truetype("arial.ttf", 34)
-            body_font = ImageFont.truetype("arial.ttf", 26)
-        except Exception:
-            title_font = ImageFont.load_default()
-            body_font = ImageFont.load_default()
-
-        draw.text((60, 60), f"Slide {idx+1}: {title[:55]}", fill=(255, 215, 0), font=title_font)
-
-        y_pos = 175
-        for b in bullets[:6]:
-            wrapped = [b[i:i+75] for i in range(0, len(b), 75)]
-            for line_i, w_line in enumerate(wrapped):
-                prefix = "- " if line_i == 0 else "   "
-                draw.text((70, y_pos), f"{prefix}{w_line}", fill=(241, 245, 249), font=body_font)
-                y_pos += 40
-            y_pos += 15
-
-        img_path = os.path.join(temp_dir, f"slide_{idx}.png")
-        img.save(img_path)
-
-        audio_path = os.path.join(temp_dir, f"audio_{idx}.mp3")
-        try:
-            tts = gTTS(text=narration, lang=tts_lang, slow=False)
-            tts.save(audio_path)
-        except Exception:
-            tts = gTTS(text=title, lang="en", slow=False)
-            tts.save(audio_path)
-
-        audio_clip = AudioFileClip(audio_path)
-        img_clip = ImageClip(img_path).set_duration(audio_clip.duration + 0.5).set_audio(audio_clip)
-        clips.append(img_clip)
-
-    final_video = concatenate_videoclips(clips, method="compose")
-    out_video_path = os.path.join(temp_dir, "screenplay_lecture.mp4")
-    final_video.write_videofile(out_video_path, fps=24, codec="libx264", audio_codec="aac", verbose=False, logger=None)
-
-    with open(out_video_path, "rb") as vf:
-        return vf.read()
-
-defaults = {
-    "logged_in": False,
-    "current_user": {},
-    "script": "",
-    "fname": "script.txt",
-    "current_lesson_idx": 0,
-    "lesson_book": "",
-    "lesson_slides": [],
-    "lesson_lang": "Telugu",
-    "slide_idx": 0,
-    "lesson_video": None,
-    "practical_out": "",
-    "doubt_history": []
-}
-for k, v in defaults.items():
-    if k not in st.session_state:
-        st.session_state[k] = v
+# ==========================================
+# 4. MASTERCLASS CURRICULUM (PURE CONCEPTS, NO AUTHOR/BOOK NAMES)
+# ==========================================
+MASTERCLASS_MODULES = [
+    {
+        "id": "M1",
+        "title": "Module 01 ✦ The Seed, Logline & Commercial Hook",
+        "duration": "18 Mins Video Lesson + Workbook",
+        "video_slides": [
+            "00:00 — What separates a random story idea from a high-concept movie premise.",
