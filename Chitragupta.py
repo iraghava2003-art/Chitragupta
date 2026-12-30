@@ -1,4 +1,10 @@
+Ika paina unna requirementsanni koodi, Streamlit default UI elementsni hide chese CSSని, mariyu app install chesukunnappudu మీ సొంత లోగోతో standalone PWA లాగా పనిచేసేలా Web App Manifest ని డైరెక్ట్ గా పేజ్ హెడ్ లోకి ఇంజెక్ట్ చేసే codeని కలిపి ఒకే complete scriptగా తయారు చేశాను.
+
+ఇక్కడ కొత్తగా `streamlit.components.v1`ని ఉపయోగించి PWA manifest ని ఇంజెక్ట్ చేస్తున్నాను, దీనివల్ల మీ యాప్ డైరెక్ట్ గా స్ట్రీమ్‌లిట్ లోపలే ఒక పర్ఫెక్ట్ వెబ్ యాప్ లాగా పనిచేస్తుంది.
+
+```python
 import streamlit as st
+import streamlit.components.v1 as components
 from google import genai
 from google.genai import types
 import qrcode, json, os, re, hashlib, base64
@@ -20,14 +26,42 @@ st.set_page_config(page_title="Chitragupta AI Studio", page_icon="🔥", layout=
 LOGO_SVG = '<svg width="52" height="52" viewBox="0 0 120 120" xmlns="http://w3.org"><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFF099"/><stop offset="50%" stop-color="#FFD700"/><stop offset="100%" stop-color="#B8860B"/></linearGradient><linearGradient id="f" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#FF2A00"/><stop offset="50%" stop-color="#FF8C00"/><stop offset="100%" stop-color="#FFEA00"/></linearGradient></defs><circle cx="60" cy="60" r="54" fill="#0B0F19" stroke="url(#g)" stroke-width="3.5"/><path d="M88 30 C68 12, 32 16, 20 46 C10 72, 26 102, 58 104 C74 105, 86 98, 92 88 C78 96, 56 96, 42 82 C28 68, 30 42, 48 28 C60 20, 76 22, 88 30 Z" fill="url(#f)"/><path d="M82 18 C74 22, 68 26, 74 32 C78 28, 84 26, 88 30 C88 24, 86 20, 82 18 Z" fill="#FFEA00"/><path d="M62 34 L78 66 L68 90 L56 90 L46 66 Z" fill="url(#g)" stroke="#78350F" stroke-width="1.2"/><line x1="62" y1="34" x2="62" y2="64" stroke="#0B0F19" stroke-width="2"/><circle cx="62" cy="64" r="3.5" fill="#0B0F19"/></svg>'
 LOGO_HTML = f'<div style="display:flex;align-items:center;gap:12px;">{LOGO_SVG}<div><div style="font-size:20px;font-weight:900;color:#FFD700;">CHITRAGUPTA AI</div><div style="font-size:11px;color:#94A3B8;font-weight:600;">✦ PRO FILM STUDIO &amp; ACADEMY</div></div></div>'
 
-st.markdown("""<style>
-.stApp{background:#0D111A;color:#F1F5F9;}
-section[data-testid="stSidebar"]{background:#131824!important;border-right:1px solid #263044;}
-.paper{background:#FFF;color:#111;font-family:'Courier New',monospace;padding:36px 44px;border-radius:6px;box-shadow:0 10px 28px rgba(0,0,0,.6);max-width:850px;margin:12px auto;line-height:1.65;white-space:pre-wrap;border-top:5px solid #F59E0B;}
-.card{background:#1A2234;border:1px solid #334155;border-radius:10px;padding:15px;margin-bottom:12px;}
-.frame{background:#0B0F19;border:1px dashed #F59E0B;border-radius:6px;padding:13px;text-align:center;color:#FDE68A;font-family:monospace;margin:8px 0;}
-.book{background:#FFFDF9;color:#1E293B;font-family:Georgia,serif;padding:32px 40px;border-radius:6px;border-left:6px solid #EA580C;line-height:1.75;white-space:pre-wrap;}
-</style>""", unsafe_allow_html=True)
+# PWA MANIFEST INJECTION & CSS TO HIDE STREAMLIT BRANDING
+b64_logo = base64.b64encode(LOGO_SVG.encode("utf-8")).decode("utf-8")
+pwa_manifest = {
+    "name": "Chitragupta AI Studio",
+    "short_name": "Chitragupta AI",
+    "start_url": "./",
+    "display": "standalone",
+    "background_color": "#0D111A",
+    "theme_color": "#F59E0B",
+    "icons": [{"src": f"data:image/svg+xml;base64,{b64_logo}", "sizes": "512x512", "type": "image/svg+xml"}]
+}
+mb64 = base64.b64encode(json.dumps(pwa_manifest).encode("utf-8")).decode("utf-8")
+
+pwa_injection = f"""
+<meta name="theme-color" content="#F59E0B">
+<link rel="manifest" href="data:application/manifest+json;base64,{mb64}">
+<style>
+    /* Hide Streamlit Header, Footer, and Deploy Button */
+    header {{ visibility: hidden; }}
+    footer {{ visibility: hidden; }}
+    #MainMenu {{ visibility: hidden; }}
+    .stDeployButton {{ display: none !important; }}
+    
+    .stApp {{
+        background: #0D111A;
+        color: #F1F5F9;
+        top: 0px !important;
+    }}
+    section[data-testid="stSidebar"]{{background:#131824!important;border-right:1px solid #263044;}}
+    .paper{{background:#FFF;color:#111;font-family:'Courier New',monospace;padding:36px 44px;border-radius:6px;box-shadow:0 10px 28px rgba(0,0,0,.6);max-width:850px;margin:12px auto;line-height:1.65;white-space:pre-wrap;border-top:5px solid #F59E0B;}}
+    .card{{background:#1A2234;border:1px solid #334155;border-radius:10px;padding:15px;margin-bottom:12px;}}
+    .frame{{background:#0B0F19;border:1px dashed #F59E0B;border-radius:6px;padding:13px;text-align:center;color:#FDE68A;font-family:monospace;margin:8px 0;}}
+    .book{{background:#FFFDF9;color:#1E293B;font-family:Georgia,serif;padding:32px 40px;border-radius:6px;border-left:6px solid #EA580C;line-height:1.75;white-space:pre-wrap;}}
+</style>
+"""
+components.html(pwa_injection, height=0, width=0)
 
 # 3. MASTERCLASS MODULES (8 LESSONS)
 MODULES = [
@@ -323,7 +357,7 @@ else:
 
     # VIEW 5: SETTINGS & ACCOUNT
     elif nav == "⚙️ Settings & Account":
-        st.header("⚙️ Studio Settings & Account")
+        st.header("⚙️ Settings & Account")
         t1, t2, t3 = st.tabs(["👤 Profile", "🎨 Paper Settings", "🔒 Password"])
         with t1:
             nn, np = st.text_input("Writer Name:", u["name"]), st.text_input("Phone:", u["phone"], max_chars=10)
@@ -344,3 +378,4 @@ else:
                     st.success("✅ Password changed!")
                 else:
                     st.error("❌ Check old password or new password length (min 4).")
+```
