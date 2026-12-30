@@ -128,11 +128,8 @@ MODULES = [
 ]
 
 # 4. HELPERS
-
-
 def hpw(p):
     return hashlib.sha256(p.encode()).hexdigest()
-
 
 def load_db():
     return (
@@ -140,7 +137,6 @@ def load_db():
         if os.path.exists(DB_FILE)
         else {}
     )
-
 
 def save_db(d):
     json.dump(
@@ -150,7 +146,6 @@ def save_db(d):
         ensure_ascii=False,
     )
 
-
 def make_qr(amt, note):
     qr = qrcode.make(
         f"upi://pay?pa={UPI_ID}&pn=Chitragupta_AI&am={amt}&cu=INR&tn={note}"
@@ -158,7 +153,6 @@ def make_qr(amt, note):
     b = BytesIO()
     qr.save(b, format="PNG")
     return b.getvalue()
-
 
 def build_app_html():
     b64 = base64.b64encode(LOGO_SVG.encode("utf-8")).decode("utf-8")
@@ -180,7 +174,6 @@ def build_app_html():
     mb64 = base64.b64encode(json.dumps(m).encode("utf-8")).decode("utf-8")
     return f'<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Chitragupta AI</title><link rel="icon" href="data:image/svg+xml;base64,{b64}"><link rel="manifest" href="data:application/manifest+json;base64,{mb64}"><meta http-equiv="refresh" content="1;url={LIVE_APP_URL}"></head><body style="background:#0D111A;color:#FFD700;display:flex;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;text-align:center;"><div>{LOGO_SVG}<h2>CHITRAGUPTA AI</h2><a href="{LIVE_APP_URL}" style="background:#F59E0B;color:#000;padding:10px 20px;border-radius:6px;text-decoration:none;font-weight:bold;">Launch Studio</a></div></body></html>'
 
-
 def save_proj(email, title, genre, steps, sb):
     cu = re.sub(r"[^a-zA-Z0-9]", "_", email)
     ct = re.sub(r"[^a-zA-Z0-9]", "_", title or "Untitled")
@@ -201,7 +194,6 @@ def save_proj(email, title, genre, steps, sb):
         ensure_ascii=False,
     )
     return fn + ".txt", txt
-
 
 STEPS = [
     "01 ✦ Katha Beejam & Logline",
@@ -619,8 +611,7 @@ else:
                         ] = True
                         st.rerun()
                     else:
-                        st.error("❌ Invalid Activation Code!")
-        else:
+                        st.error("        else:
             st.success(
                 "🎓 Academy Unlocked! Step-by-step Video Lessons, Book Chapters &"
                 " AI Mentor ready."
@@ -826,4 +817,3 @@ else:
                     st.error(
                         "❌ Check old password or new password length (min 4)."
                     )
-
