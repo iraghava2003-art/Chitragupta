@@ -38,7 +38,11 @@ HIDE_STREAMLIT_STYLE = (
 )
 st.markdown(HIDE_STREAMLIT_STYLE, unsafe_allow_html=True)
 
-API_KEY = st.secrets.get("GEMINI_API_KEY", "AQ.Ab8RN6KikgLxJ7_BTKNKt6oUGmAEgDGB2nsoLazkkLZDX8xxjw")
+try:
+    API_KEY = st.secrets["GEMINI_API_KEY"]
+except Exception:
+    API_KEY = "AQ.Ab8RN6KikgLxJ7_BTKNKt6oUGmAEgDGB2nsoLazkkLZDX8xxjw"
+
 YOUR_UPI_ID = "9392584169-2@axl"
 YOUR_WHATSAPP_NUMBER = "+91 9392584169"
 PRO_ACCESS_CODE = "Shasta"
@@ -120,18 +124,15 @@ LANG_TTS_MAP = {
     "Hinglish": "hi"
 }
 
-
 def load_users():
     if os.path.exists(USER_DB_FILE):
         with open(USER_DB_FILE, "r", encoding="utf-8") as f:
             return json.load(f)
     return {}
 
-
 def save_users(users):
     with open(USER_DB_FILE, "w", encoding="utf-8") as f:
         json.dump(users, f, indent=4, ensure_ascii=False)
-
 
 def generate_qr(upi_id, amount, note):
     qr = qrcode.make(f"upi://pay?pa={upi_id}&pn=Chitragupta_AI&am={amount}&cu=INR&tn={note}")
@@ -139,14 +140,12 @@ def generate_qr(upi_id, amount, note):
     qr.save(buf, format="PNG")
     return buf.getvalue()
 
-
 def save_script(user_name, genre, text):
     clean = re.sub(r'[^a-zA-Z0-9]', '_', user_name)
     fname = f"{clean}_{genre}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
     with open(os.path.join(SCRIPTS_FOLDER, fname), "w", encoding="utf-8") as f:
         f.write(text)
     return fname
-
 
 def create_pdf_bytes(title, content):
     pdf = FPDF()
@@ -161,7 +160,6 @@ def create_pdf_bytes(title, content):
     pdf.multi_cell(0, 7, safe_content)
     return pdf.output(dest="S").encode("latin-1")
 
-
 def text_to_audio_bytes(text, lang_code="en"):
     clean_text = re.sub(r'[#*`_>-]', ' ', text)
     clean_text = re.sub(r'\s+', ' ', clean_text).strip()[:2500]
@@ -173,7 +171,6 @@ def text_to_audio_bytes(text, lang_code="en"):
     tts.write_to_fp(buf)
     buf.seek(0)
     return buf.getvalue()
-
 
 def build_ai_lecture_video(slides_data, tts_lang="en"):
     temp_dir = tempfile.mkdtemp()
@@ -230,7 +227,6 @@ def build_ai_lecture_video(slides_data, tts_lang="en"):
     with open(out_video_path, "rb") as vf:
         return vf.read()
 
-
 defaults = {
     "logged_in": False,
     "current_user": {},
@@ -250,4 +246,3 @@ for k, v in defaults.items():
         st.session_state[k] = v
 
 if not st.session_state.logged_in:
-    st.markdown(CUSTOM_LOGO_HTML, unsafe_allow_html=True)
