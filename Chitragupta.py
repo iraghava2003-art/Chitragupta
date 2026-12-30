@@ -221,7 +221,7 @@ def build_installable_app_zip():
     <h1>CHITRAGUPTA AI STUDIO</h1>
     <p>App Package Installed Successfully in your Device Files!</p>
     <p>To launch the local studio engine, run:</p>
-    <code>streamlit run app.py</code>
+    <code>streamlit run Chitragupta.py</code>
   </div>
 </body>
 </html>"""
@@ -230,7 +230,7 @@ def build_installable_app_zip():
 
         if os.path.exists(__file__):
             with open(__file__, "r", encoding="utf-8") as src:
-                zf.writestr("app.py", src.read())
+                zf.writestr("Chitragupta.py", src.read())
 
     return buf.getvalue()
 
@@ -266,3 +266,4 @@ MASTERCLASS_MODULES = [
         "duration": "18 Mins Video Lesson + Workbook",
         "video_slides": [
             "00:00 — What separates a random story idea from a high-concept movie premise.",
+            "04:30 — The 4-Pillar Logline Formula: Protagonist + Inciting Incident + Goal + Stakes.",
