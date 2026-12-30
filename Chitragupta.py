@@ -29,31 +29,22 @@ section[data-testid="stSidebar"]{background:#131824!important;border-right:1px s
 .book{background:#FFFDF9;color:#1E293B;font-family:Georgia,serif;padding:32px 40px;border-radius:6px;border-left:6px solid #EA580C;line-height:1.75;white-space:pre-wrap;}
 </style>""", unsafe_allow_html=True)
 
-# 3. MASTERCLASS MODULES (PIN-TO-PIN 8 MODULES)
+# 3. MASTERCLASS MODULES (8 LESSONS)
 MODULES = [
-    ("M1", "01 ✦ Katha Beejam, Logline & Hook", ["00:00 High-Concept Story Seed", "05:00 4-Pillar Logline Formula", "11:00 Commercial Producer Hook", "15:00 Irony & Ticking-Clock Stakes"], "CHAPTER 1: KATHA BEEJAM & LOGLINE\nCompress your entire movie into 2 punchy sentences: Flawed Hero + Inciting Incident + Concrete Goal + High Stakes. Never reveal the climax."),
-    ("M2", "02 ✦ Moral Premise & Core Theme", ["00:00 Plot vs Theme", "06:30 Internal Lie vs Truth", "13:00 Supporting Character Chorus", "18:00 Universal Emotional Core"], "CHAPTER 2: THEME & MORAL ARCHITECTURE\nPlot is what happens on screen; Theme is what the story means. Start the protagonist believing a psychological Lie and force them to discover the Truth."),
-    ("M3", "03 ✦ Character Design & Opposition", ["00:00 External Want vs Internal Need", "08:00 Designing a Worthy Villain", "15:00 Hero Entry & Elevation", "20:00 Zero-Redundancy Web"], "CHAPTER 3: CHARACTER ARCHITECTURE\nWant drives the physical plot; Need drives emotional healing. Build an antagonist fighting for the exact same goal from an opposing moral worldview."),
-    ("M4", "04 ✦ Scenario & Narrative Spine", ["00:00 Expanding to 2-Page Scenario", "07:00 Therefore / But Causality", "14:00 Fixing Mid-Story Drag"], "CHAPTER 4: THE SCENARIO\nWrite the prose spine in present tense. Connect every event with THEREFORE and BUT—never 'and then'."),
-    ("M5", "05 ✦ 3-Act Structure & 15 Beats", ["00:00 Act 1 Setup & Catalyst", "09:00 Plot Point 1 Lock-In", "16:00 Midpoint & All Is Lost", "24:00 Act 3 Final Climax"], "CHAPTER 5: 3-ACT PARADIGM\nAct 1 (25%): Setup & Catalyst. Act 2 (50%): Escalation, Midpoint Shift, All Is Lost. Act 3 (25%): Final Battle & Resolution."),
-    ("M6", "06 ✦ Scenic Order & Polarity Shift", ["00:00 Grouping Sequences", "08:00 (+) to (-) Emotional Turns", "15:00 Pacing & Commercial Highs"], "CHAPTER 6: SCENIC ORDER\nOrganize major dramatic sequences. Every sequence must flip the hero's emotional or tactical charge from (+) to (-) or (-) to (+)."),
+    ("M1", "01 ✦ Katha Beejam & Logline", ["00:00 Story Seed", "05:00 Logline Formula", "11:00 Commercial Hook", "15:00 Stakes & Irony"], "CHAPTER 1: KATHA BEEJAM & LOGLINE\nCompress your movie into 2 punchy sentences: Flawed Hero + Inciting Incident + Concrete Goal + Ticking-Clock Stakes. Never reveal the climax."),
+    ("M2", "02 ✦ Moral Premise & Theme", ["00:00 Plot vs Theme", "06:30 Internal Lie vs Truth", "13:00 Character Chorus", "18:00 Emotional Core"], "CHAPTER 2: THEME & MORAL ARCHITECTURE\nPlot is what happens; Theme is what it means. Start the hero believing a psychological Lie and force them through conflict to discover the Truth."),
+    ("M3", "03 ✦ Character Design & Opposition", ["00:00 Want vs Need", "08:00 Worthy Villain", "15:00 Hero Elevation Entry", "20:00 Character Web"], "CHAPTER 3: CHARACTER ARCHITECTURE\nWant drives the physical plot; Need drives emotional healing. Build an antagonist fighting for the same goal from an opposing moral worldview."),
+    ("M4", "04 ✦ Scenario & Narrative Spine", ["00:00 2-Page Scenario", "07:00 Therefore / But Rule", "14:00 Fixing Act 2 Drag"], "CHAPTER 4: THE SCENARIO\nWrite the prose spine in present tense. Connect every event with THEREFORE and BUT—never 'and then'."),
+    ("M5", "05 ✦ 3-Act Structure & 15 Beats", ["00:00 Act 1 Setup", "09:00 Plot Point 1", "16:00 Midpoint & All Is Lost", "24:00 Act 3 Climax"], "CHAPTER 5: 3-ACT PARADIGM\nAct 1 (25%): Setup & Catalyst. Act 2 (50%): Escalation, Midpoint Shift, All Is Lost. Act 3 (25%): Final Battle & Resolution."),
+    ("M6", "06 ✦ Scenic Order & Polarity Shift", ["00:00 Grouping Sequences", "08:00 (+) to (-) Turns", "15:00 Commercial Pacing"], "CHAPTER 6: SCENIC ORDER\nOrganize major dramatic sequences. Every sequence must flip the hero's emotional or tactical charge from (+) to (-) or (-) to (+)."),
     ("M7", "07 ✦ Single-Line Order & Subtext", ["00:00 45-60 Scene Cards", "08:00 Show Don't Tell", "16:00 Sharp Dialogues & Silence"], "CHAPTER 7: SINGLE-LINE ORDER & DIALOGUE\nList every scene (45-60 scenes) in one crisp line: Location, Conflict, Outcome. Keep dialogue under 3 lines and use subtext."),
-    ("M8", "08 ✦ Master Bound Script & Shot Design", ["00:00 Industry Page Rules", "08:00 Camera Angles & Lenses", "14:00 Director Storyboard Pre-Viz"], "CHAPTER 8: MASTER BOUND SCRIPT\n1 page = 1 minute of screen time. Write active present-tense visuals and translate key beats into Wide, Low-Angle, and Close-Up camera shots.")
+    ("M8", "08 ✦ Master Bound Script & Shot Design", ["00:00 Industry Page Rules", "08:00 Camera Angles", "14:00 Storyboard Pre-Viz"], "CHAPTER 8: MASTER BOUND SCRIPT\n1 page = 1 minute of screen time. Write active present-tense visuals and translate key beats into Wide, Low-Angle, and Close-Up camera shots.")
 ]
 
 # 4. HELPERS
-def hpw(p):
-    return hashlib.sha256(p.encode()).hexdigest()
-
-def load_db():
-    if os.path.exists(DB_FILE):
-        with open(DB_FILE, "r", encoding="utf-8") as f:
-            return json.load(f)
-    return {}
-
-def save_db(d):
-    with open(DB_FILE, "w", encoding="utf-8") as f:
-        json.dump(d, f, indent=2, ensure_ascii=False)
+def hpw(p): return hashlib.sha256(p.encode()).hexdigest()
+def load_db(): return json.load(open(DB_FILE, "r", encoding="utf-8")) if os.path.exists(DB_FILE) else {}
+def save_db(d): json.dump(d, open(DB_FILE, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
 
 def make_qr(amt, note):
     qr = qrcode.make(f"upi://pay?pa={UPI_ID}&pn=Chitragupta_AI&am={amt}&cu=INR&tn={note}")
@@ -72,28 +63,14 @@ def save_proj(email, title, genre, steps, sb):
     ct = re.sub(r'[^a-zA-Z0-9]', '_', title or "Untitled")
     fn = f"{cu}__{ct}_{genre}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
     txt = f"PROJECT: {title.upper()} | GENRE: {genre}\n" + "=" * 50 + "\n\n" + "\n\n".join(f"### {k} ###\n{v}" for k, v in steps.items() if v.strip())
-    with open(os.path.join(DIR, fn + ".txt"), "w", encoding="utf-8") as f:
-        f.write(txt)
-    with open(os.path.join(DIR, fn + ".json"), "w", encoding="utf-8") as jf:
-        json.dump({"steps": steps, "storyboard": sb}, jf, indent=2, ensure_ascii=False)
+    open(os.path.join(DIR, fn + ".txt"), "w", encoding="utf-8").write(txt)
+    json.dump({"steps": steps, "storyboard": sb}, open(os.path.join(DIR, fn + ".json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
     return fn + ".txt", txt
 
-# 8 SEPARATE PAGES / STAGES
-STEPS = [
-    "01 ✦ Katha Beejam & Logline",
-    "02 ✦ Core Theme",
-    "03 ✦ Character Design",
-    "04 ✦ Scenario",
-    "05 ✦ 3-Act Structure",
-    "06 ✦ Scenic Order",
-    "07 ✦ Single-Line Order",
-    "08 ✦ Master & Bound Script"
-]
+STEPS = ["01 ✦ Katha Beejam & Logline", "02 ✦ Core Theme", "03 ✦ Character Design", "04 ✦ Scenario", "05 ✦ 3-Act Structure", "06 ✦ Scenic Order", "07 ✦ Single-Line Order", "08 ✦ Master & Bound Script"]
 for k, v in [("logged_in", False), ("user", {}), ("steps", {s: "" for s in STEPS}), ("sb", []), ("title", "UNTITLED"), ("theme", "Light"), ("fsize", 15), ("idx", 0)]:
-    if k not in st.session_state:
-        st.session_state[k] = v
+    if k not in st.session_state: st.session_state[k] = v
 
-# TOP HEADER: LOGO + INSTALL APP BUTTON ONLY
 c1, c2 = st.columns([4, 1])
 c1.markdown(LOGO_HTML, unsafe_allow_html=True)
 c2.download_button("⬇️ Install App", build_app_html(), "Chitragupta_AI.html", "text/html", use_container_width=True, type="primary")
@@ -113,20 +90,18 @@ if not st.session_state.logged_in:
                 if ek in db and db[ek]["password"] in (hpw(lp), lp):
                     st.session_state.logged_in, st.session_state.user = True, db[ek]
                     st.rerun()
-                else:
-                    st.error("❌ Invalid email or password!")
+                else: st.error("❌ Invalid email or password!")
         with t2:
             rn, rem, rph, rp = st.text_input("Full Name:"), st.text_input("Email:"), st.text_input("10-Digit Phone:", max_chars=10), st.text_input("Password:", type="password")
             if st.button("⚡ Create Account", use_container_width=True, type="primary"):
                 ek = rem.strip().lower()
-                if not rn.strip() or "@" not in ek or not re.match(r"^[6-9]\d{9}$", rph.strip()) or not rp:
-st.error("❌ Fill all fields correctly!")
-elif ek in db:
-st.error("⚠️ Email already registered!")
-else:
-db[ek] = {"name": rn.strip(), "email": ek, "phone": rph.strip(), "password": hpw(rp), "is_pro": False, "is_academy": False}
-save_db(db)
-st.success("🎉 Account created! Switch to Sign In.")
+                if not rn.strip() or "@" not in ek or not re.match(r"^[6-9]\d{9}$", rph.strip()) or not rp: st.error("❌ Fill all fields correctly!")
+                elif ek in db: st.error("⚠️ Email already registered!")
+                else:
+                    db[ek] = {"name": rn.strip(), "email": ek, "phone": rph.strip(), "password": hpw(rp), "is_pro": False, "is_academy": False}
+                    save_db(db)
+                    st.success("🎉 Account created! Switch to Sign In.")
+
 
 6. MAIN STUDIO WORKSPACE
 
@@ -150,40 +125,28 @@ if nav == "✒️ 8-Page Script & Storyboard Studio":
 st.subheader(f"📜 {st.session_state.title.upper()} — Written by {u['name']}")
 c1, c2 = st.columns(2)
 genre = c1.selectbox("🎭 Genre:", ["Mass Action", "Thriller", "Love Story", "Comedy", "Sci-Fi", "Horror", "Drama"])
-lang = c2.selectbox("🌐 Output Language:", [
-"Auto-Detect (Spoken/Typed Language)",
-"Tanglish (Telugu Words in English Letters)",
-"Hinglish (Hindi Words in English Letters)",
-"Telugu (తెలుగు)", "English", "Hindi (हिन्दी)", "Tamil (தமிழ்)",
-"Kannada (ಕನ್ನಡ)", "Malayalam (മലയാളം)", "Marathi", "Bengali", "Gujarati", "Punjabi"
-])
+lang = c2.selectbox("🌐 Output Language:", ["Auto-Detect (Spoken/Typed)", "Tanglish (Telugu in English Letters)", "Hinglish (Hindi in English Letters)", "Telugu (తెలుగు)", "English", "Hindi (हिन्दी)", "Tamil (தமிழ்)", "Kannada (ಕನ್ನಡ)", "Malayalam (മലയാളം)", "Marathi", "Bengali", "Gujarati", "Punjabi"])
 step = st.radio("Select Page:", STEPS, index=st.session_state.idx, horizontal=True, label_visibility="collapsed")
 st.session_state.idx = STEPS.index(step)
 tv, tt = st.tabs(["🎙️ Voice Input (Any Language)", "⌨️ Text Input (Any Language)"])
-aud = tv.audio_input("Speak your idea in Telugu, English, Tanglish, Hindi, or any language:")
-txt = tt.text_area("Type your notes in any language (or leave blank to build automatically from previous pages):", height=95)
+aud = tv.audio_input("Speak your idea in any language:")
+txt = tt.text_area("Type your notes (or leave blank to build from previous pages):", height=95)
 prev_ctx = "\n".join(f"[{k}]\n{v}" for k, v in list(st.session_state.steps.items())[:st.session_state.idx] if v.strip())
 if st.button(f"🔥 Generate Page: {step}", use_container_width=True, type="primary"):
-free_langs = ["Auto-Detect (Spoken/Typed Language)", "Tanglish (Telugu Words in English Letters)", "Telugu (తెలుగు)", "English"]
+free_langs = ["Auto-Detect (Spoken/Typed)", "Tanglish (Telugu in English Letters)", "Telugu (తెలుగు)", "English"]
 if not is_pro and lang not in free_langs:
 st.error("🔒 Upgrade to PRO in Membership Plans to unlock all additional languages!")
 else:
-if "Auto-Detect" in lang:
-l_rule = "Detect the exact language or script style spoken/typed by the user (including Tanglish/Hinglish if used) and write strictly in that SAME style."
-elif "Tanglish" in lang:
-l_rule = "Write natural Telugu sentences and dialogues, but strictly using English alphabet letters (WhatsApp Tanglish style, e.g., 'Hero entry scene chala mass ga untundi')."
-elif "Hinglish" in lang:
-l_rule = "Write natural Hindi sentences and dialogues strictly using English alphabet letters (Hinglish style)."
-else:
-l_rule = f"Write strictly in {lang}."
+if "Auto-Detect" in lang: l_rule = "Detect the exact language or script style spoken/typed (including Tanglish/Hinglish) and write strictly in that SAME style."
+elif "Tanglish" in lang: l_rule = "Write natural Telugu sentences and dialogues strictly using English alphabet letters (WhatsApp Tanglish style)."
+elif "Hinglish" in lang: l_rule = "Write natural Hindi sentences and dialogues strictly using English alphabet letters (Hinglish style)."
+else: l_rule = f"Write strictly in {lang}."
 try:
 if step == "08 ✦ Master & Bound Script":
 p = f"Expert screenwriter & film director. Title:{st.session_state.title}, By:{u['name']}, Genre:{genre}. {l_rule}\nPrior Pages:\n{prev_ctx}\nReturn valid JSON with two keys: 'screenplay' (complete industry-formatted Master & Bound Screenplay with Scene Numbers, Sluglines, Action, Characters, Dialogues, Camera Transitions) and 'storyboard' (list of 6 shot objects with keys: shot_number, camera_angle, visual_action, lighting_mood, dialogue_audio)."
 cfg = types.GenerateContentConfig(response_mime_type="application/json")
 inp = [types.Part.from_bytes(data=aud.getvalue(), mime_type="audio/wav"), p] if aud else f"{p}\nNotes:{txt}"
-if not aud and not txt.strip() and not prev_ctx.strip():
-st.warning("⚠️ Record voice, type an idea, or complete earlier pages first!")
-st.stop()
+if not aud and not txt.strip() and not prev_ctx.strip(): st.warning("⚠️ Record voice, type an idea, or complete earlier pages first!"); st.stop()
 with st.spinner("🔥 Generating Master Bound Script & Auto Storyboard..."):
 res = client.models.generate_content(model="gemini-2.5-flash", contents=inp, config=cfg)
 data = json.loads(res.text)
@@ -192,16 +155,13 @@ st.session_state.sb = data.get("storyboard", [])
 else:
 p = f"Master screenplay consultant. Title:{st.session_state.title}, Genre:{genre}, Page:{step}. {l_rule}\nPrior Pages:\n{prev_ctx}\nWrite a detailed, structured industry document specifically for {step}."
 inp = [types.Part.from_bytes(data=aud.getvalue(), mime_type="audio/wav"), p] if aud else f"{p}\nInput:{txt}"
-if not aud and not txt.strip() and not prev_ctx.strip():
-st.warning("⚠️ Provide voice or text input first!")
-st.stop()
+if not aud and not txt.strip() and not prev_ctx.strip(): st.warning("⚠️ Provide voice or text input first!"); st.stop()
 with st.spinner(f"✨ Crafting {step}..."):
 res = client.models.generate_content(model="gemini-2.5-flash", contents=inp)
 st.session_state.steps[step] = res.text
 save_proj(u["email"], st.session_state.title, genre, st.session_state.steps, st.session_state.sb)
 st.success(f"✅ {step} generated and saved!")
-except Exception as e:
-st.error(f"Error: {e}")
+except Exception as e: st.error(f"Error: {e}")
 out = st.session_state.steps[step]
 if out:
 st.markdown("---")
@@ -211,65 +171,45 @@ if step == "08 ✦ Master & Bound Script":
 t_p, t_s, t_e = st.tabs(["📜 Master & Bound Script Page", "🎞️ Auto Storyboard & Camera Angles", "✏️ Edit Script"])
 t_p.markdown(f'{out}', unsafe_allow_html=True)
 with t_s:
-if not st.session_state.sb:
-st.info("No storyboard frames generated yet.")
+if not st.session_state.sb: st.info("No storyboard frames generated yet.")
 else:
 cols = st.columns(2)
 for i, s in enumerate(st.session_state.sb):
-cols[i % 2].markdown(
-f'{s.get("shot_number", f"SHOT {i+1}")} | 🎥 {s.get("camera_angle", "")}'
-f'{s.get("visual_action", "")}'
-f'💡 {s.get("lighting_mood", "")}
-🔊 {s.get("dialogue_audio", "")}',
-unsafe_allow_html=True
-)
+cols[i % 2].markdown(f'{s.get("shot_number", f"SHOT {i+1}")} | 🎥 {s.get("camera_angle", "")}{s.get("visual_action", "")}💡 {s.get("lighting_mood", "")}
+🔊 {s.get("dialogue_audio", "")}', unsafe_allow_html=True)
 ed = t_e.text_area("Edit Bound Script:", out, height=380)
-if t_e.button("💾 Save Script Edits"):
-st.session_state.steps[step] = ed
-st.rerun()
+if t_e.button("💾 Save Script Edits"): st.session_state.steps[step] = ed; st.rerun()
 else:
 t_v, t_e = st.tabs([f"📄 {step} Page", "✏️ Edit Page"])
 t_v.markdown(f'{out}', unsafe_allow_html=True)
 ed = t_e.text_area("Edit Page:", out, height=300)
-if t_e.button("💾 Save Page"):
-st.session_state.steps[step] = ed
-st.rerun()
+if t_e.button("💾 Save Page"): st.session_state.steps[step] = ed; st.rerun()
 if st.session_state.idx < len(STEPS) - 1 and st.button(f"➡️ Next Page: {STEPS[st.session_state.idx + 1]}", type="primary"):
-st.session_state.idx += 1
-st.rerun()
+st.session_state.idx += 1; st.rerun()
 _, full_txt = save_proj(u["email"], st.session_state.title, genre, st.session_state.steps, st.session_state.sb)
 c_d1, c_d2 = st.columns(2)
 c_d1.download_button("📥 Download Complete Bound Bible (.txt)", full_txt, f"{st.session_state.title}_Bound_Script.txt", use_container_width=True)
 if c_d2.button("🗑️ Reset All Pages", use_container_width=True):
-st.session_state.steps = {s: "" for s in STEPS}
-st.session_state.sb = []
-st.session_state.idx = 0
-st.rerun()
+st.session_state.steps = {s: "" for s in STEPS}; st.session_state.sb = []; st.session_state.idx = 0; st.rerun()
 # VIEW 2: ₹6,000 MASTERCLASS ACADEMY
 elif nav == "🎓 Masterclass Academy (₹6000)":
 st.header("🎓 Screenwriting Masterclass Academy")
 if not is_acad:
-st.warning("🔒 Unlock all 8 Pin-to-Pin Video-Style Guided Lessons, AI Mentor & Downloadable Workbook with ₹6,000 Academy Membership.")
+st.warning("🔒 Unlock all 8 Pin-to-Pin Video Lessons, AI Mentor & Workbook with ₹6,000 Academy Membership.")
 c1, c2 = st.columns(2)
 with c1:
 st.subheader("📚 Pin-to-Pin Curriculum")
-for m in MODULES:
-st.markdown(f"✦ {m[1]}")
+for m in MODULES: st.markdown(f"✦ {m[1]}")
 with c2:
 st.subheader("💳 Instant Activation (₹6,000)")
 st.image(make_qr("6000", f"Acad_{u['phone']}"), caption="Scan & Pay ₹6,000 via UPI", width=240)
-st.info(f"1. Pay via UPI QR.\n2. Send screenshot to WhatsApp {WA_NUM}.\n3. Enter Activation Code below for instant access:")
+st.info(f"1. Pay via UPI QR.\n2. Send screenshot to WhatsApp {WA_NUM}.\n3. Enter Activation Code below:")
 ac = st.text_input("Activation Code:", type="password")
 if st.button("🎓 Activate Now", type="primary"):
 if ac == ACAD_CODE:
-db[u["email"]]["is_academy"] = True
-db[u["email"]]["is_pro"] = True
-save_db(db)
-st.session_state.user["is_academy"] = True
-st.session_state.user["is_pro"] = True
-st.rerun()
-else:
-st.error("❌ Invalid Activation Code!")
+db[u["email"]]["is_academy"] = db[u["email"]]["is_pro"] = True; save_db(db)
+st.session_state.user["is_academy"] = st.session_state.user["is_pro"] = True; st.rerun()
+else: st.error("❌ Invalid Activation Code!")
 else:
 st.success("🎓 Academy Unlocked! Step-by-step Video Lessons, Book Chapters & AI Mentor ready.")
 ebook = "\n\n".join(f"{m[1]}\n{'-'*40}\n{m[3]}" for m in MODULES)
@@ -282,7 +222,7 @@ sl = st.select_slider("Lesson Timeline:", options=list(range(len(mod[2]))), form
 st.info(f"▶ Now Playing: {mod[2][sl]}")
 if st.button("🎙️ Generate Full Video Lecture Script", type="primary"):
 with st.spinner("Preparing lecture..."):
-res = client.models.generate_content(model="gemini-2.5-flash", contents=f"Deliver a detailed film-school lecture for {mod[1]} covering {mod[2]} and {mod[3]}. Never mention any real-world author or book names.")
+res = client.models.generate_content(model="gemini-2.5-flash", contents=f"Deliver a detailed film-school lecture for {mod[1]} covering {mod[2]} and {mod[3]}. Never mention any author or book names.")
 st.markdown(f'{res.text}', unsafe_allow_html=True)
 with tb:
 st.markdown(f'{mod[3]}', unsafe_allow_html=True)
@@ -298,8 +238,7 @@ elif nav == "🗂️ Saved Projects":
 st.header("🗂️ Saved Project Binder")
 cu = re.sub(r'[^a-zA-Z0-9]', '_', u["email"])
 files = sorted([f for f in os.listdir(DIR) if f.startswith(cu + "__") and f.endswith(".txt")], reverse=True)
-if not files:
-st.info("No saved projects yet.")
+if not files: st.info("No saved projects yet.")
 else:
 sf = st.selectbox("Select Project:", files)
 fp = os.path.join(DIR, sf)
@@ -307,18 +246,14 @@ c1, c2 = st.columns(2)
 if c1.button("📂 Load All 8 Pages into Studio", use_container_width=True, type="primary"):
 jp = fp.replace(".txt", ".json")
 if os.path.exists(jp):
-with open(jp, "r", encoding="utf-8") as jf:
-jd = json.load(jf)
-st.session_state.steps = jd.get("steps", st.session_state.steps)
-st.session_state.sb = jd.get("storyboard", [])
+jd = json.load(open(jp, "r", encoding="utf-8"))
+st.session_state.steps, st.session_state.sb = jd.get("steps", st.session_state.steps), jd.get("storyboard", [])
 st.success("✅ Loaded! Switch to '✒️ 8-Page Script & Storyboard Studio'.")
 if c2.button("🗑️ Delete", use_container_width=True):
 os.remove(fp)
-if os.path.exists(fp.replace(".txt", ".json")):
-os.remove(fp.replace(".txt", ".json"))
+if os.path.exists(fp.replace(".txt", ".json")): os.remove(fp.replace(".txt", ".json"))
 st.rerun()
-with open(fp, "r", encoding="utf-8") as f:
-st.markdown(f'{f.read()}', unsafe_allow_html=True)
+st.markdown(f'{open(fp, "r", encoding="utf-8").read()}', unsafe_allow_html=True)
 # VIEW 4: MEMBERSHIP PLANS
 elif nav == "💎 Membership Plans":
 st.header("💎 Studio Membership Plans")
@@ -328,47 +263,32 @@ pl = st.radio("Choose Plan:", ["Monthly Pro — ₹200", "Yearly Pro — ₹1000
 amt = "200" if "200" in pl else ("1000" if "1000" in pl else "6000")
 st.image(make_qr(amt, f"Plan_{amt}_{u['phone']}"), caption=f"Scan & Pay ₹{amt} (or approved discounted amount)", width=240)
 with c2:
-st.info(f"1. Pay via UPI QR.\n2. Send screenshot to WhatsApp {WA_NUM}.\n3. Enter your Activation Code below for instant access:")
+st.info(f"1. Pay via UPI QR.\n2. Send screenshot to WhatsApp {WA_NUM}.\n3. Enter Activation Code below for instant access:")
 cd = st.text_input("Activation Code:", type="password")
 if st.button("✅ Activate On-Time", type="primary"):
 if cd == ACAD_CODE:
-db[u["email"]]["is_academy"] = True
-db[u["email"]]["is_pro"] = True
-save_db(db)
-st.session_state.user["is_academy"] = True
-st.session_state.user["is_pro"] = True
-st.rerun()
+db[u["email"]]["is_academy"] = db[u["email"]]["is_pro"] = True; save_db(db)
+st.session_state.user["is_academy"] = st.session_state.user["is_pro"] = True; st.rerun()
 elif cd == PRO_CODE:
-db[u["email"]]["is_pro"] = True
-save_db(db)
-st.session_state.user["is_pro"] = True
-st.rerun()
-else:
-st.error("❌ Invalid Activation Code!")
+db[u["email"]]["is_pro"] = True; save_db(db)
+st.session_state.user["is_pro"] = True; st.rerun()
+else: st.error("❌ Invalid Activation Code!")
 # VIEW 5: SETTINGS & ACCOUNT
 elif nav == "⚙️ Settings & Account":
 st.header("⚙️ Studio Settings & Account")
 t1, t2, t3 = st.tabs(["👤 Profile", "🎨 Paper Settings", "🔒 Password"])
 with t1:
-nn = st.text_input("Writer Name:", u["name"])
-np = st.text_input("Phone:", u["phone"], max_chars=10)
+nn, np = st.text_input("Writer Name:", u["name"]), st.text_input("Phone:", u["phone"], max_chars=10)
 if st.button("💾 Save Profile") and nn.strip() and re.match(r"^[6-9]\d{9}$", np.strip()):
-db[u["email"]]["name"] = nn.strip()
-db[u["email"]]["phone"] = np.strip()
-save_db(db)
-st.session_state.user["name"] = nn.strip()
-st.session_state.user["phone"] = np.strip()
+db[u["email"]]["name"], db[u["email"]]["phone"] = nn.strip(), np.strip(); save_db(db)
+st.session_state.user["name"], st.session_state.user["phone"] = nn.strip(), np.strip()
 st.success("✅ Profile updated!")
 with t2:
 st.session_state.theme = st.selectbox("Paper Theme:", ["Light", "Dark"], index=0 if st.session_state.theme == "Light" else 1)
 st.session_state.fsize = st.slider("Font Size:", 12, 20, st.session_state.fsize)
 with t3:
-op = st.text_input("Old Password:", type="password")
-nwp = st.text_input("New Password:", type="password")
+op, nwp = st.text_input("Old Password:", type="password"), st.text_input("New Password:", type="password")
 if st.button("🔑 Change Password"):
 if db[u["email"]]["password"] in (hpw(op), op) and len(nwp) >= 4:
-db[u["email"]]["password"] = hpw(nwp)
-save_db(db)
-st.success("✅ Password changed!")
-else:
-st.error("❌ Check old password or new password length (min 4).")
+db[u["email"]]["password"] = hpw(nwp); save_db(db); st.success("✅ Password changed!")
+else: st.error("❌ Check old password or new password length (min 4).")
