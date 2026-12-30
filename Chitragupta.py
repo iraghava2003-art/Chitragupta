@@ -266,4 +266,3 @@ MASTERCLASS_MODULES = [
         "duration": "18 Mins Video Lesson + Workbook",
         "video_slides": [
             "00:00 — What separates a random story idea from a high-concept movie premise.",
-            "04:30 — The 4-Pillar Logline Formula: Protagonist + Inciting Incident + Goal + Stakes.",
