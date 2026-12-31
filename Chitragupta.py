@@ -33,35 +33,41 @@ client = genai.Client(api_key=API_KEY)
 # 2. LOGO, THEME & STYLING
 # ==========================================
 LOGO_SVG = (
-    '<svg width="56" height="56" viewBox="0 0 120 120" '
+    '<svg width="64" height="64" viewBox="0 0 120 120" '
     'xmlns="http://www.w3.org/2000/svg">'
     "<defs>"
+    '<radialGradient id="bgGlow" cx="50%" cy="50%" r="50%">'
+    '<stop offset="0%" stop-color="#1E293B" stop-opacity="1"/>'
+    '<stop offset="100%" stop-color="#0B0F19" stop-opacity="1"/>'
+    "</radialGradient>"
     '<linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">'
-    '<stop offset="0%" stop-color="#FFF3B0"/>'
-    '<stop offset="50%" stop-color="#F59E0B"/>'
-    '<stop offset="100%" stop-color="#92400E"/>'
+    '<stop offset="0%" stop-color="#FFFDCB"/>'
+    '<stop offset="30%" stop-color="#FACC15"/>'
+    '<stop offset="70%" stop-color="#CA8A04"/>'
+    '<stop offset="100%" stop-color="#854D0E"/>'
     "</linearGradient>"
-    '<linearGradient id="flameC" x1="15%" y1="90%" x2="85%" y2="10%">'
+    '<linearGradient id="flameC" x1="10%" y1="90%" x2="90%" y2="10%">'
     '<stop offset="0%" stop-color="#DC2626"/>'
-    '<stop offset="55%" stop-color="#F97316"/>'
+    '<stop offset="35%" stop-color="#EA580C"/>'
+    '<stop offset="70%" stop-color="#F97316"/>'
     '<stop offset="100%" stop-color="#FDE047"/>'
     "</linearGradient>"
     "</defs>"
-    '<circle cx="60" cy="60" r="54" fill="#0B0F19" stroke="url(#goldGrad)" stroke-width="4"/>'
-    # C-shaped outer fire flame wrapping around the emblem
-    '<path d="M90 31 C74 14, 38 15, 24 38 C12 58, 17 86, 38 99 '
-    'C58 111, 82 104, 94 86 C81 94, 62 96, 46 86 '
-    'C30 76, 28 54, 40 39 C51 25, 72 24, 84 36 '
-    'C87 39, 92 34, 90 31 Z" fill="url(#flameC)"/>'
-    # Inner flame tongues above the pen
-    '<path d="M60 16 C53 26, 55 34, 61 40 C66 33, 68 25, 60 16 Z" fill="#FDE047"/>'
-    '<path d="M44 25 C39 33, 42 40, 48 44 C51 37, 50 31, 44 25 Z" fill="#FB923C"/>'
-    '<path d="M76 26 C72 34, 74 40, 79 44 C83 38, 82 32, 76 26 Z" fill="#FBBF24"/>'
-    # Fountain pen nib seated under the flames
-    '<path d="M60 36 L78 70 L69 94 L51 94 L42 70 Z" fill="url(#goldGrad)" stroke="#FEF3C7" stroke-width="1.5"/>'
-    '<line x1="60" y1="36" x2="60" y2="68" stroke="#0B0F19" stroke-width="2.6"/>'
-    '<circle cx="60" cy="68" r="4.5" fill="#0B0F19"/>'
-    '<circle cx="60" cy="68" r="1.6" fill="#FDE047"/>'
+    '<circle cx="60" cy="60" r="58" fill="url(#bgGlow)" stroke="url(#goldGrad)" stroke-width="3"/>'
+    # C-shaped outer fire flame wrapping gracefully around the emblem
+    '<path d="M96 34 C80 16, 40 16, 24 40 C10 60, 15 90, 36 103 '
+    'C58 116, 84 108, 96 88 C82 98, 60 98, 44 86 '
+    'C28 74, 28 52, 42 38 C56 24, 76 24, 88 36 '
+    'C91 39, 98 37, 96 34 Z" fill="url(#flameC)"/>'
+    # Inner dynamic flame tongues above the pen
+    '<path d="M60 14 C52 25, 54 36, 62 42 C69 34, 70 23, 60 14 Z" fill="#FEF08A"/>'
+    '<path d="M42 26 C35 35, 39 44, 46 48 C51 41, 51 32, 42 26 Z" fill="#F97316"/>'
+    '<path d="M78 27 C84 35, 80 44, 73 48 C68 41, 69 33, 78 27 Z" fill="#FDE047"/>'
+    # Fountain pen nib nested securely and artistically under the flames
+    '<path d="M60 38 L76 74 L66 96 L54 96 L44 74 Z" fill="url(#goldGrad)" stroke="#FEF3C7" stroke-width="2"/>'
+    '<line x1="60" y1="38" x2="60" y2="70" stroke="#0F172A" stroke-width="3"/>'
+    '<circle cx="60" cy="70" r="5" fill="#0F172A"/>'
+    '<circle cx="60" cy="70" r="2" fill="#FEF08A"/>'
     "</svg>"
 )
 
@@ -75,9 +81,9 @@ st.set_page_config(
 )
 
 LOGO_HTML = (
-    f'<div style="display:flex;align-items:center;gap:12px;">{LOGO_SVG}'
-    '<div><div style="font-size:20px;font-weight:900;color:#FFD700;">CHITRAGUPTA AI</div>'
-    '<div style="font-size:11px;color:#94A3B8;font-weight:600;">✦ PRO FILM STUDIO &amp; ACADEMY</div></div></div>'
+    f'<div style="display:flex;align-items:center;gap:16px;">{LOGO_SVG}'
+    '<div><div style="font-size:24px;font-weight:900;letter-spacing:0.5px;color:#FACC15;">CHITRAGUPTA STUDIO</div>'
+    '<div style="font-size:12px;color:#94A3B8;font-weight:700;letter-spacing:1px;">✦ SCRIPT WRITING STUDIO &amp; ACADEMY</div></div></div>'
 )
 
 pwa_manifest = {
@@ -158,7 +164,7 @@ def save_db(d: dict) -> None:
 
 def make_qr(amt: str, note: str) -> bytes:
     qr = qrcode.make(
-        f"upi://pay?pa={UPI_ID}&pn=Chitragupta_AI&am={amt}&cu=INR&tn={note}"
+        f"upi://pay?pa={UPI_ID}&pn=Chitragupta_Studio&am={amt}&cu=INR&tn={note}"
     )
     buf = BytesIO()
     qr.save(buf, format="PNG")
@@ -213,8 +219,8 @@ if not st.session_state.logged_in:
         t1, t2 = st.tabs(["🔐 Sign In", "✨ Create Account"])
         db = load_db()
         with t1:
-            le = st.text_input("Email:")
-            lp = st.text_input("Password:", type="password")
+            le = st.text_input("Email:", key="login_email")
+            lp = st.text_input("Password:", type="password", key="login_password")
             if st.button("🚀 Enter Studio", use_container_width=True, type="primary"):
                 ek = le.strip().lower()
                 if ek in db and db[ek]["password"] in (hpw(lp), lp):
@@ -224,10 +230,10 @@ if not st.session_state.logged_in:
                 else:
                     st.error("Invalid email or password!")
         with t2:
-            rn = st.text_input("Full Name:")
-            rem = st.text_input("Email:")
-            rph = st.text_input("10-Digit Phone:", max_chars=10)
-            rp = st.text_input("Password:", type="password")
+            rn = st.text_input("Full Name:", key="reg_name")
+            rem = st.text_input("Email:", key="reg_email")
+            rph = st.text_input("10-Digit Phone:", max_chars=10, key="reg_phone")
+            rp = st.text_input("Password:", type="password", key="reg_password")
             if st.button("⚡ Create Account", use_container_width=True, type="primary"):
                 ek = rem.strip().lower()
                 if (
@@ -327,11 +333,13 @@ else:
         txt_input = tab_t.text_area(
             "Type your notes or narrative beats (or leave blank to build from previous pages):",
             height=95,
+            key="main_text_input"
         )
         img_files = tab_i.file_uploader(
             "Upload handwritten script pages, notes, or storyboards (Images/PDFs):",
             accept_multiple_files=True,
             type=["png", "jpg", "jpeg", "pdf"],
+            key="main_img_uploader"
         )
 
         prev_context = "\n".join(
