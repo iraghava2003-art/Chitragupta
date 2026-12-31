@@ -378,10 +378,12 @@ else:
     is_acad = u.get("is_academy", False)
     is_pro = u.get("is_pro", False) or is_acad
     with st.sidebar:
-        st.info(
-            f"✍️ {u['name']}\n\n{'🎓 ACADEMY + PRO' if is_acad else ('🔥 PRO"
-            " STUDIO' if is_pro else '🌱 FREE PLAN')}"
+        tier_label = (
+            "🎓 ACADEMY + PRO"
+            if is_acad
+            else ("🔥 PRO STUDIO" if is_pro else "🌱 FREE PLAN")
         )
+        st.info(f"✍️ {u['name']}\n\n{tier_label}")
         nav = st.radio(
             "Navigation",
             [
