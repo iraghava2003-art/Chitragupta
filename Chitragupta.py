@@ -18,12 +18,15 @@ from google.genai import types
 API_KEY = st.secrets.get(
     "GEMINI_API_KEY",
     "AQ.Ab8RN6KikgLxJ7_BTKNKt6oUGmAEgDGB2nsoLazkkLZDX8xxjw",
-)
+).strip()
 LIVE_APP_URL = "https://streamlit.app"
 UPI_ID, WA_NUM = "9392584169-2@axl", "+91 9392584169"
+ADMIN_EMAIL = "admin@chitragupta.ai"
 PRO_CODE, ACAD_CODE = "Shasta", "Shasta6000"
 DB_FILE, DIR = "users_db.json", "saved_scripts"
+VID_DIR = "module_videos"
 os.makedirs(DIR, exist_ok=True)
+os.makedirs(VID_DIR, exist_ok=True)
 
 client = genai.Client(api_key=API_KEY)
 
@@ -84,7 +87,6 @@ pwa_injection = f"""
 <meta name="theme-color" content="#F59E0B">
 <link rel="manifest" href="data:application/manifest+json;base64,{mb64}">
 <style>
-/* Hide Streamlit Header, Footer, and Deploy Button */
 header {{ visibility: hidden; }}
 footer {{ visibility: hidden; }}
 #MainMenu {{ visibility: hidden; }}
@@ -100,98 +102,141 @@ section[data-testid="stSidebar"] {{ background:#131824!important; border-right:1
 components.html(pwa_injection, height=0, width=0)
 
 # ==========================================
-# 3. MASTERCLASS MODULES
+# 3. MASTERCLASS MODULES (12 MODULES)
 # ==========================================
 MODULES = [
     (
-        "M1",
-        "01 ✦ Story Core & Logline",
-        ["00:00 Story Seed", "05:00 Logline Formula", "11:00 Commercial Hook"],
+        "M01",
+        "01 ✦ Core Premise, Logline & High-Concept Hook",
+        "Condensing a cinematic vision into a high-concept logline. Combining irony, audience appeal, and ticking-clock stakes. Crafting the irresistible hook.",
         (
-            "CHAPTER 1: STORY CORE & LOGLINE\nCompress your movie into 2 punchy"
-            " sentences: Flawed Hero + Inciting Incident + Concrete Goal +"
-            " Ticking-Clock Stakes. Never reveal the climax."
+            "MODULE 1: CORE PREMISE & LOGLINE\nCrafting a high-concept logline requires"
+            " identifying the protagonist, inciting incident, primary goal, and"
+            " ticking-clock stakes. Ensure the premise contains inherent conflict"
+            " and audience appeal without revealing the final climax."
         ),
     ),
     (
-        "M2",
-        "02 ✦ Core Theme & Moral Premise",
-        [
-            "00:00 Plot vs Theme",
-            "06:30 Internal Lie vs Truth",
-            "13:00 Moral Argument",
-        ],
+        "M02",
+        "02 ✦ Architecture of Character Development",
+        "Flawed heroes, internal lies, and the duality of Want versus Need. Designing worthy antagonists with opposing moral worldviews.",
         (
-            "CHAPTER 2: CORE THEME & MORAL PREMISE\nPlot is what happens; Theme"
-            " is what it means. Start the hero believing a psychological Lie"
-            " and force them through conflict to discover the Truth."
+            "MODULE 2: CHARACTER ARCHITECTURE\nCharacters drive the narrative"
+            " engine. A compelling protagonist must possess an active external"
+            " 'Want' and a deeply buried internal 'Need'. The antagonist must"
+            " serve as a worthy mirror, fighting for the same objective from an"
+            " opposing moral framework."
         ),
     ),
     (
-        "M3",
-        "03 ✦ Character Architecture",
-        [
-            "00:00 Want vs Need",
-            "08:00 Worthy Opponent",
-            "15:00 Character Web",
-        ],
+        "M03",
+        "03 ✦ Theme, Moral Premise & Psychological Truth",
+        "Plot is what happens; theme is what it means. Forcing the protagonist to abandon their psychological lie through escalating conflict.",
         (
-            "CHAPTER 3: CHARACTER ARCHITECTURE\nWant drives the physical plot;"
-            " Need drives emotional healing. Build an antagonist fighting for"
-            " the same goal from an opposing moral worldview."
+            "MODULE 3: THEME & MORAL PREMISE\nTheme represents the moral argument"
+            " of the film. Construct a narrative where the protagonist begins"
+            " clinging to a psychological 'Lie' and is relentlessly tested until"
+            " they embrace the 'Truth' to achieve resolution."
         ),
     ),
     (
-        "M4",
-        "04 ✦ Scene Outline & Narrative Spine",
-        ["00:00 Narrative Arc", "07:00 Therefore / But Rule"],
+        "M04",
+        "04 ✦ 3-Act Structure & Crucial Narrative Beats",
+        "Mastering structural architecture. Act 1 setup, the catalyst, Plot Point 1, the midpoint shift, and the 'All is Lost' moment.",
         (
-            "CHAPTER 4: NARRATIVE SPINE\nWrite the prose spine in present tense."
-            " Connect every event with THEREFORE and BUT—never 'and then'."
+            "MODULE 4: 3-ACT STRUCTURE & BEATS\nThe structural integrity relies"
+            " on critical milestones: the Inciting Incident disrupts the status"
+            " quo, Plot Point 1 commits the hero to the journey, the Midpoint"
+            " raises the stakes irreversibly, and the 'All is Lost' moment forces"
+            " total surrender."
         ),
     ),
     (
-        "M5",
-        "05 ✦ 3-Act Structure & Beats",
-        [
-            "00:00 Act 1 Setup",
-            "09:00 Plot Point 1",
-            "16:00 Midpoint & All Is Lost",
-        ],
+        "M05",
+        "05 ✦ Scene Dynamics, Micro-Arcs & Polarity Shifts",
+        "Treating every scene as a mini-movie. Ensuring emotional or tactical polarity shifts from positive to negative or vice versa.",
         (
-            "CHAPTER 5: 3-ACT PARADIGM\nAct 1 (25%): Setup & Catalyst. Act 2"
-            " (50%): Escalation, Midpoint Shift, All Is Lost. Act 3 (25%):"
-            " Final Battle & Resolution."
+            "MODULE 5: SCENE DYNAMICS & POLARITY SHIFT\nEvery scene must function"
+            " as a micro-story possessing its own beginning, middle, and end. To"
+            " maintain relentless pacing, execute a distinct polarity shift in"
+            " every sequence, flipping the emotional charge."
         ),
     ),
     (
-        "M6",
-        "06 ✦ Sequence & Polarity Shift",
-        ["00:00 Grouping Sequences", "08:00 (+) to (-) Turns"],
+        "M06",
+        "06 ✦ Conflict Types, Escalation & Ticking Clocks",
+        "Internal, interpersonal, and extra-personal conflict. Raising stakes, compounding complications, and implementing ticking-clock mechanisms.",
         (
-            "CHAPTER 6: SEQUENCE & POLARITY SHIFT\nOrganize major dramatic"
-            " sequences. Every sequence must flip the hero's emotional or"
-            " tactical charge from (+) to (-) or (-) to (+)."
+            "MODULE 6: CONFLICT ESCALATION\nStagnation is the enemy of cinema."
+            " Compound narrative velocity by layering internal psychological"
+            " turmoil, interpersonal friction, and external environmental threats."
+            " Enforce strict ticking clocks to accelerate decision-making."
         ),
     ),
     (
-        "M7",
-        "07 ✦ Single-Line Scene Breakdown",
-        ["00:00 Scene Cards", "08:00 Show Don't Tell"],
+        "M07",
+        "07 ✦ Cinematic Genres, Sub-Genres & Tone",
+        "Navigating audience expectations across Action, Thriller, Drama, Comedy, and Sci-Fi. Blending genres to create fresh tonal landscapes.",
         (
-            "CHAPTER 7: SINGLE-LINE SCENE BREAKDOWN\nList every scene (45-60"
-            " scenes) in one crisp line: Location, Conflict, Outcome. Keep"
-            " dialogue tight and use subtext."
+            "MODULE 7: GENRE MASTERY & TONE\nUnderstand and subvert genre"
+            " conventions. Whether navigating high-octane action beats or"
+            " intimate dramatic tension, maintain strict tonal consistency while"
+            " delivering expected emotional payoffs."
         ),
     ),
     (
-        "M8",
-        "08 ✦ Master Screenplay & Storyboard",
-        ["00:00 Script Formatting", "08:00 Camera Direction"],
+        "M08",
+        "08 ✦ Subtext, Visual Storytelling & 'Show, Don't Tell'",
+        "Translating internal states into externalized cinematic action. Mastering subtext: what characters truly mean versus what they articulate.",
         (
-            "CHAPTER 8: MASTER SCREENPLAY & STORYBOARD\n1 page = 1 minute of"
-            " screen time. Write active present-tense visuals and translate"
-            " key beats into Wide, Low-Angle, and Close-Up camera shots."
+            "MODULE 8: SUBTEXT & VISUAL STORYTELLING\nCinema is a visual medium."
+            " Externalize internal emotional states through blocking, action, and"
+            " environment. Bury character motivations within subtextual layers"
+            " rather than relying on expositional dialogue."
+        ),
+    ),
+    (
+        "M09",
+        "09 ✦ Master Dialogue Writing & Voice Differentiation",
+        "Expository, dynamic, and character-defining dialogue. Implementing rhythm, cadence, subtextual power, and punchy dramatic delivery.",
+        (
+            "MODULE 9: MASTER DIALOGUE WRITING\nEffective dialogue serves"
+            " character revelation and conflict escalation. Eliminate exposition."
+            " Ensure distinct voice differentiation among characters, utilizing"
+            " rhythm, cadence, and subtextual withholding."
+        ),
+    ),
+    (
+        "M10",
+        "10 ✦ Sub-Plots, B-Stories & Narrative Pacing",
+        "Weaving secondary narrative threads to illuminate the main theme. Balancing pacing, tension release, and narrative momentum.",
+        (
+            "MODULE 10: SUB-PLOTS & PACING\nweave secondary narrative threads"
+            " (B-Stories) to structurally support and mirror the central thematic"
+            " argument. Regulate narrative pacing by alternating high-intensity"
+            " sequences with moments of strategic decompression."
+        ),
+    ),
+    (
+        "M11",
+        "11 ✦ Climax, Crisis & Emotional Resolution",
+        "The ultimate crucible. Synthesizing the moral argument into a climactic confrontation. Delivering earned emotional payoffs.",
+        (
+            "MODULE 11: CLIMAX & RESOLUTION\nThe climax represents the ultimate"
+            " crucible where the protagonist's internal growth directly dictates"
+            " their external success. Deliver an emotionally resonant resolution"
+            " that fulfills the narrative promise."
+        ),
+    ),
+    (
+        "M12",
+        "12 ✦ Master Screenplay Formatting & Auto-Storyboarding",
+        "Industry-standard formatting rules. Translating written action into visual storyboards, camera angles, and shot lists.",
+        (
+            "MODULE 12: MASTER SCREENPLAY & STORYBOARD\nAdhere strictly to"
+            " industry-standard screenplay formatting. Translate dynamic visual"
+            " action into precise cinematic terminology, defining camera angles,"
+            " lighting moods, and shot composition."
         ),
     ),
 ]
@@ -282,17 +327,9 @@ def save_proj(email, title, genre, steps, sb):
     return fn + ".txt", txt
 
 
-STEPS = [
-    "01 ✦ Story Core & Logline",
-    "02 ✦ Core Theme & Moral Premise",
-    "03 ✦ Character Architecture",
-    "04 ✦ Scene Outline & Narrative Spine",
-    "05 ✦ 3-Act Structure & Beats",
-    "06 ✦ Sequence & Polarity Shift",
-    "07 ✦ Single-Line Scene Breakdown",
-    "08 ✦ Master Screenplay & Storyboard",
-]
+STEPS = [m[1] for m in MODULES]
 
+# Initialize session state variables cleanly
 for k, v in [
     ("logged_in", False),
     ("user", {}),
@@ -302,6 +339,7 @@ for k, v in [
     ("theme", "Light"),
     ("fsize", 15),
     ("idx", 0),
+    ("lang", "English"),
 ]:
     if k not in st.session_state:
         st.session_state[k] = v
@@ -319,7 +357,7 @@ c2.download_button(
 st.markdown("---")
 
 # ==========================================
-# 5. AUTHENTICATION
+# 5. AUTHENTICATION & PERSISTENT SESSION
 # ==========================================
 if not st.session_state.logged_in:
     _, col, _ = st.columns([1, 1.3, 1])
@@ -377,12 +415,15 @@ else:
     db = load_db()
     is_acad = u.get("is_academy", False)
     is_pro = u.get("is_pro", False) or is_acad
+    is_admin = u.get("email", "").lower() == ADMIN_EMAIL
     with st.sidebar:
         tier_label = (
             "🎓 ACADEMY + PRO"
             if is_acad
             else ("🔥 PRO STUDIO" if is_pro else "🌱 FREE PLAN")
         )
+        if is_admin:
+            tier_label += " 👑 (ADMIN)"
         st.info(f"✍️ {u['name']}\n\n{tier_label}")
         nav = st.radio(
             "Navigation",
@@ -404,15 +445,29 @@ else:
         st.progress(done / len(STEPS))
         if st.button("🚪 Sign Out", use_container_width=True):
             st.session_state.logged_in = False
+            st.session_state.user = {}
             st.rerun()
 
     # ==========================================
-    # 6. MAIN STUDIO WORKSPACE
+    # 6. MAIN STUDIO WORKSPACE (MANUAL MASTER SCRIPT)
     # ==========================================
     if nav == "✒️ Interactive Writing Studio":
         st.subheader(
             f"📜 {st.session_state.title.upper()} — Written by {u['name']}"
         )
+
+        if not is_pro:
+            st.error(
+                "🔒 **Membership Required:** You must activate the **Monthly Pro"
+                " (₹200)** or higher plan to unlock the Interactive Writing"
+                " Studio and generate scripts."
+            )
+            st.info(
+                "Head over to the '💎 Membership Plans' tab to activate your"
+                " account immediately!"
+            )
+            st.stop()
+
         cA, cB = st.columns(2)
         genre = cA.selectbox(
             "🎭 Genre:",
@@ -426,6 +481,7 @@ else:
                 "Drama",
             ],
         )
+
         step_select = st.radio(
             "Select Writing Stage:",
             STEPS,
@@ -459,36 +515,37 @@ else:
             if v.strip()
         )
 
-        if st.button(
-            f"🔥 Process & Generate Stage: {step_select}",
-            use_container_width=True,
-            type="primary",
-        ):
-            enforce_rule = (
-                " STRICT RULE: Generate the entire output strictly and purely in"
-                " the English language. Do not use any non-English scripts,"
-                " terms, or translations. Ensure all content is professional,"
-                " structured, and grammatically correct English."
-            )
+        enforce_rule = (
+            " STRICT RULE: Generate the entire output strictly and purely in"
+            " the English language. Do not use any non-English scripts,"
+            " terms, or translations. Ensure all content is professional,"
+            " structured, and grammatically correct English."
+        )
 
-            try:
-                if step_select == "08 ✦ Master Screenplay & Storyboard":
+        if step_select == "12 ✦ Master Screenplay Formatting & Auto-Storyboarding":
+            st.info(
+                "ℹ️ **Note on Stage 12:** The Master Screenplay is designed for"
+                " manual writing below. Use the AI generator button to parse"
+                " your input notes and automatically generate the corresponding"
+                " Auto-Storyboard shots."
+            )
+            if st.button(
+                "🤖 Auto-Generate Storyboard Frames from Notes",
+                type="primary",
+            ):
+                try:
                     prompt_text = (
-                        f"Expert Hollywood Screenwriter & Director. Title:"
+                        f"Expert Hollywood Storyboard Artist. Title:"
                         f" {st.session_state.title}, Writer: {u['name']},"
                         f" Genre: {genre}.{enforce_rule}\nPrevious stages"
                         " context:\n"
-                        f"{prev_context}\nAnalyze all inputs (audio/text/images)"
-                        " provided. Return valid JSON containing two keys:"
-                        " 'screenplay' (complete industry-formatted screenplay"
-                        " including Scene Headings, Action Lines, Character"
-                        " Names, Parentheticals, Dialogue, and Transitions) and"
-                        " 'storyboard' (a list of 6 distinct visual shot objects,"
-                        " each containing 'shot_number', 'camera_angle',"
-                        " 'visual_action', 'lighting_mood', and"
+                        f"{prev_context}\nNotes provided: {txt_input}\nAnalyze"
+                        " all inputs provided. Return valid JSON containing a"
+                        " single key 'storyboard' (a list of 6 distinct visual"
+                        " shot objects, each containing 'shot_number',"
+                        " 'camera_angle', 'visual_action', 'lighting_mood', and"
                         " 'dialogue_audio')."
                     )
-
                     content_parts = [prompt_text]
                     if aud_file:
                         content_parts.append(
@@ -496,9 +553,6 @@ else:
                                 data=aud_file.getvalue(), mime_type="audio/wav"
                             )
                         )
-                    if txt_input.strip():
-                        content_parts.append(f"\nNotes: {txt_input}")
-
                     if img_files:
                         content_parts.append("\nReference Documents / Images:")
                         for img in img_files:
@@ -514,22 +568,7 @@ else:
                                 )
                             )
 
-                    if (
-                        not aud_file
-                        and not txt_input.strip()
-                        and not img_files
-                        and not prev_context.strip()
-                    ):
-                        st.warning(
-                            "Record voice, type text, or upload document/image"
-                            " pages first!"
-                        )
-                        st.stop()
-
-                    with st.spinner(
-                        "Analyzing multi-modal inputs and generating Master"
-                        " Screenplay & Auto-Storyboard..."
-                    ):
+                    with st.spinner("Generating Auto-Storyboard Sequence..."):
                         config = types.GenerateContentConfig(
                             response_mime_type="application/json"
                         )
@@ -539,12 +578,17 @@ else:
                             config=config,
                         )
                         data = json.loads(response.text)
-                        st.session_state.steps[step_select] = data.get(
-                            "screenplay", ""
-                        )
                         st.session_state.sb = data.get("storyboard", [])
+                        st.success("Auto-Storyboard generated successfully!")
+                except Exception as e:
+                    st.error(f"Storyboarding Error: {e}")
 
-                else:
+        else:
+            if st.button(
+                f"🔥 Process & Generate Stage: {step_select}",
+                type="primary",
+            ):
+                try:
                     prompt_text = (
                         f"Master Screenplay Consultant. Title:"
                         f" {st.session_state.title}, Genre: {genre},"
@@ -599,123 +643,127 @@ else:
                         )
                         st.session_state.steps[step_select] = response.text
 
-                save_proj(
-                    u["email"],
-                    st.session_state.title,
-                    genre,
-                    st.session_state.steps,
-                    st.session_state.sb,
-                )
-                st.success(f"{step_select} processed and saved successfully!")
-            except Exception as e:
-                st.error(f"Execution Error: {e}")
+                    save_proj(
+                        u["email"],
+                        st.session_state.title,
+                        genre,
+                        st.session_state.steps,
+                        st.session_state.sb,
+                    )
+                    st.success(
+                        f"{step_select} processed and saved successfully!"
+                    )
+                except Exception as e:
+                    st.error(f"Execution Error: {e}")
 
         # Display and Editing Section
         output_content = st.session_state.steps[step_select]
-        if output_content:
-            st.markdown("---")
-            bg_color = (
-                "#FFFFFF" if st.session_state.theme == "Light" else "#1A2234"
-            )
-            fg_color = (
-                "#111111" if st.session_state.theme == "Light" else "#F1F5F9"
-            )
+        st.markdown("---")
+        bg_color = (
+            "#FFFFFF" if st.session_state.theme == "Light" else "#1A2234"
+        )
+        fg_color = (
+            "#111111" if st.session_state.theme == "Light" else "#F1F5F9"
+        )
 
-            if step_select == "08 ✦ Master Screenplay & Storyboard":
-                tab_doc, tab_board, tab_edit = st.tabs(
-                    [
-                        "Master Screenplay Document",
-                        "Auto Storyboard & Camera Angles",
-                        "Edit Screenplay",
-                    ]
-                )
-                tab_doc.markdown(
-                    f'<div class="paper" style="background:{bg_color};color:{fg_color};font-size:{st.session_state.fsize}px;">{output_content}</div>',
-                    unsafe_allow_html=True,
-                )
-                with tab_board:
-                    if not st.session_state.sb:
-                        st.info("No storyboard frames generated yet.")
-                    else:
-                        cols = st.columns(2)
-                        for idx_s, frame_data in enumerate(st.session_state.sb):
-                            cols[idx_s % 2].markdown(
-                                f"""<div class="frame">
-                                <b>{frame_data.get("shot_number", f"SHOT {idx_s+1}")} | 🎥 {frame_data.get("camera_angle", "")}</b><br>
-                                {frame_data.get("visual_action", "")}<br>
-                                💡 {frame_data.get("lighting_mood", "")}<br>
-                                🔊 {frame_data.get("dialogue_audio", "")}
-                                </div>""",
-                                unsafe_allow_html=True,
-                            )
-                edited_text = tab_edit.text_area(
-                    "Edit Master Screenplay:", output_content, height=450
-                )
-                if tab_edit.button("Save Screenplay Edits"):
-                    st.session_state.steps[step_select] = edited_text
-                    st.rerun()
-            else:
-                tab_view, tab_modify = st.tabs(
-                    [f"{step_select} Document", "Edit Document"]
-                )
-                tab_view.markdown(
-                    f'<div class="paper" style="background:{bg_color};color:{fg_color};font-size:{st.session_state.fsize}px;">{output_content}</div>',
-                    unsafe_allow_html=True,
-                )
-                edited_stage = tab_modify.text_area(
-                    f"Edit {step_select}:", output_content, height=350
-                )
-                if tab_modify.button("Save Stage Edits"):
-                    st.session_state.steps[step_select] = edited_stage
-                    st.rerun()
-
-            if (
-                st.session_state.idx < len(STEPS) - 1
-                and st.button(
-                    f"Proceed to Next Stage: {STEPS[st.session_state.idx + 1]}",
-                    type="primary",
-                )
-            ):
-                st.session_state.idx += 1
+        if step_select == "12 ✦ Master Screenplay Formatting & Auto-Storyboarding":
+            tab_doc, tab_board, tab_edit = st.tabs(
+                [
+                    "Master Screenplay Document",
+                    "Auto Storyboard & Camera Angles",
+                    "Edit Screenplay",
+                ]
+            )
+            tab_doc.markdown(
+                f'<div class="paper" style="background:{bg_color};color:{fg_color};font-size:{st.session_state.fsize}px;">{output_content}</div>',
+                unsafe_allow_html=True,
+            )
+            with tab_board:
+                if not st.session_state.sb:
+                    st.info("No storyboard frames generated yet.")
+                else:
+                    cols = st.columns(2)
+                    for idx_s, frame_data in enumerate(st.session_state.sb):
+                        cols[idx_s % 2].markdown(
+                            f"""<div class="frame">
+                            <b>{frame_data.get("shot_number", f"SHOT {idx_s+1}")} | 🎥 {frame_data.get("camera_angle", "")}</b><br>
+                            {frame_data.get("visual_action", "")}<br>
+                            💡 {frame_data.get("lighting_mood", "")}<br>
+                            🔊 {frame_data.get("dialogue_audio", "")}
+                            </div>""",
+                            unsafe_allow_html=True,
+                        )
+            edited_text = tab_edit.text_area(
+                "Edit Master Screenplay:", output_content, height=450
+            )
+            if tab_edit.button("Save Screenplay Edits"):
+                st.session_state.steps[step_select] = edited_text
+                st.rerun()
+        else:
+            tab_view, tab_modify = st.tabs(
+                [f"{step_select} Document", "Edit Document"]
+            )
+            tab_view.markdown(
+                f'<div class="paper" style="background:{bg_color};color:{fg_color};font-size:{st.session_state.fsize}px;">{output_content}</div>',
+                unsafe_allow_html=True,
+            )
+            edited_stage = tab_modify.text_area(
+                "Edit Stage Content:", output_content, height=350
+            )
+            if tab_modify.button("Save Stage Edits"):
+                st.session_state.steps[step_select] = edited_stage
                 st.rerun()
 
-            _, complete_text = save_proj(
-                u["email"],
-                st.session_state.title,
-                genre,
-                st.session_state.steps,
-                st.session_state.sb,
+        if (
+            st.session_state.idx < len(STEPS) - 1
+            and st.button(
+                f"Proceed to Next Stage: {STEPS[st.session_state.idx + 1]}",
+                type="primary",
             )
-            c_download1, c_download2 = st.columns(2)
-            c_download1.download_button(
-                "Download Complete Screenplay Bible (.txt)",
-                complete_text,
-                f"{st.session_state.title}_Full_Screenplay.txt",
-                use_container_width=True,
-            )
-            if c_download2.button(
-                "Reset All Writing Stages", use_container_width=True
-            ):
-                st.session_state.steps = {s: "" for s in STEPS}
-                st.session_state.sb = []
-                st.session_state.idx = 0
-                st.rerun()
+        ):
+            st.session_state.idx += 1
+            st.rerun()
+
+        _, complete_text = save_proj(
+            u["email"],
+            st.session_state.title,
+            genre,
+            st.session_state.steps,
+            st.session_state.sb,
+        )
+        c_download1, c_download2 = st.columns(2)
+        c_download1.download_button(
+            "Download Complete Screenplay Bible (.txt)",
+            complete_text,
+            f"{st.session_state.title}_Full_Screenplay.txt",
+            use_container_width=True,
+        )
+        if c_download2.button(
+            "Reset All Writing Stages", use_container_width=True
+        ):
+            st.session_state.steps = {s: "" for s in STEPS}
+            st.session_state.sb = []
+            st.session_state.idx = 0
+            st.rerun()
 
     # ==========================================
-    # 7. MASTERCLASS ACADEMY
+    # 7. MASTERCLASS ACADEMY (12 MODULES & STRICT LOCK)
     # ==========================================
     elif nav == "🎓 Masterclass Academy (₹6000)":
         st.header("Screenwriting Masterclass Academy")
+
         if not is_acad:
             st.warning(
-                "Unlock all 8 Pin-to-Pin Video Lessons, AI Mentor & Workbook"
-                " with ₹6,000 Academy Membership."
+                "🔒 **Academy Membership Locked:** Unlock all 12 Masterclass"
+                " Video Modules, MP4 Video Lesson Uploads, Book Chapters & AI"
+                " Mentor with the ₹6,000 Academy Membership."
             )
+
         col1, col2 = st.columns(2)
         with col1:
-            st.subheader("Pin-to-Pin Curriculum")
+            st.subheader("12-Module Master Curriculum")
             for m in MODULES:
-                st.markdown(f"✦ {m[1]}")
+                st.markdown(f"✦ **{m[1]}**\n  *Concept: {m[2]}*")
         with col2:
             st.subheader("Instant Activation (₹6,000)")
             st.image(
@@ -723,28 +771,56 @@ else:
                 caption="Scan & Pay ₹6,000 via UPI",
                 width=240,
             )
-            st.info(
-                f"1. Pay via UPI QR.\n2. Send screenshot to WhatsApp"
-                f" {WA_NUM}.\n3. Enter Activation Code below:"
-            )
-            act_code = st.text_input("Activation Code:", type="password")
-            if st.button("Activate Now", type="primary"):
-                if act_code == ACAD_CODE:
-                    db[u["email"]]["is_academy"] = True
-                    db[u["email"]]["is_pro"] = True
-                    save_db(db)
-                    st.session_state.user["is_academy"] = True
-                    st.session_state.user["is_pro"] = True
-                    st.rerun()
-                else:
-                    st.error("Invalid Activation Code!")
+
+            # ONLY show activation code input if the user is the Admin
+            if is_admin:
+                st.info(
+                    f"👑 **ADMIN ACCESS PIN:**\n1. Pay via UPI QR.\n2. Send"
+                    f" screenshot to WhatsApp {WA_NUM}.\n3. Enter Activation"
+                    " Code below for instant access:"
+                )
+                act_code = st.text_input("Activation Code:", type="password")
+                if st.button("Activate Now", type="primary"):
+                    if act_code == ACAD_CODE:
+                        db[u["email"]]["is_academy"] = True
+                        db[u["email"]]["is_pro"] = True
+                        save_db(db)
+                        st.session_state.user["is_academy"] = True
+                        st.session_state.user["is_pro"] = True
+                        st.rerun()
+                    else:
+                        st.error("Invalid Activation Code!")
+            else:
+                st.info(
+                    "To activate the Academy membership, please complete the UPI"
+                    f" payment and share the screenshot with Admin via WhatsApp"
+                    f" ({WA_NUM}). Admin will activate your account."
+                )
+
+        # STRICT LOCK: Only allow access if is_acad is True
         if is_acad:
             st.success(
-                "Academy Unlocked! Step-by-step Video Lessons, Book Chapters &"
-                " AI Mentor ready."
+                "🎓 Masterclass Academy Unlocked! Accessing full curriculum,"
+                " MP4 video uploads (English fixed), Book Chapters & AI Mentor."
             )
+
+            # Global language selector ONLY for Book Chapters and AI Mentor
+            st.session_state.lang = st.selectbox(
+                "🌐 Select Book & Mentor Language:",
+                [
+                    "English",
+                    "Telugu",
+                    "Hindi",
+                    "Tamil",
+                    "Kannada",
+                    "Malayalam",
+                    "Bengali",
+                    "Marathi",
+                ],
+            )
+
             full_workbook = "\n\n".join(
-                f"{m[1]}\n{'-'*40}\n{m[3]}" for m in MODULES
+                f"{m[1]}\n{'-'*40}\nConcept: {m[2]}\n\n{m[3]}" for m in MODULES
             )
             st.download_button(
                 "Download Complete Masterclass Book (.txt)",
@@ -753,67 +829,89 @@ else:
                 use_container_width=True,
                 type="primary",
             )
+
             selected_module_title = st.selectbox(
-                "Select Step-by-Step Module:", [m[1] for m in MODULES]
+                "Select Masterclass Module:", [m[1] for m in MODULES]
             )
             mod_data = next(
                 m for m in MODULES if m[1] == selected_module_title
             )
-            t_vid, t_book, t_ment = st.tabs(
-                ["Video-Style Lesson", "Book Chapter", "AI Mentor"]
+            mod_id = mod_data[0]
+
+            t_vid_up, t_vid_play, t_book, t_ment = st.tabs(
+                [
+                    "📤 Upload MP4 Lesson Video (English)",
+                    "🎬 Watch Lesson Video (English)",
+                    "📖 Book Chapter & Notes",
+                    "🤖 AI Mentor Review",
+                ]
             )
-            with t_vid:
-                slider_val = st.select_slider(
-                    "Lesson Timeline:",
-                    options=list(range(len(mod_data[2]))),
-                    format_func=lambda i: f"Part {i+1}",
+            with t_vid_up:
+                uploaded_vid = st.file_uploader(
+                    f"Upload MP4 Video Lesson for {mod_id} (English):",
+                    type=["mp4"],
                 )
-                st.info(f"Now Playing: {mod_data[2][slider_val]}")
-                if st.button(
-                    "Generate Full Video Lecture Script", type="primary"
-                ):
-                    with st.spinner("Preparing lecture..."):
-                        res = client.models.generate_content(
-                            model="gemini-2.5-flash",
-                            contents=(
-                                f"Deliver a detailed film-school lecture for"
-                                f" {mod_data[1]} covering {mod_data[2]} and"
-                                f" {mod_data[3]}. Strictly use ONLY English"
-                                " words. Never mention any author or book"
-                                " names."
-                            ),
-                        )
-                        st.markdown(
-                            f'<div class="card">{res.text}</div>',
-                            unsafe_allow_html=True,
-                        )
+                if uploaded_vid and st.button(f"Save Video for {mod_id}"):
+                    vid_path = os.path.join(VID_DIR, f"{mod_id}_lesson.mp4")
+                    with open(vid_path, "wb") as f:
+                        f.write(uploaded_vid.getbuffer())
+                    st.success(f"Video saved successfully for {mod_id}!")
+
+            with t_vid_play:
+                vid_path = os.path.join(VID_DIR, f"{mod_id}_lesson.mp4")
+                if os.path.exists(vid_path):
+                    st.info(f"Playing uploaded English video lesson for {mod_id}.")
+                    st.video(vid_path)
+                else:
+                    st.warning(
+                        "No video uploaded for this module yet. Please upload"
+                        " an MP4 file in the 'Upload MP4 Lesson Video' tab."
+                    )
+
             with t_book:
                 st.markdown(
-                    f'<div class="book">{mod_data[3]}</div>',
+                    f'<div class="book"><b>{mod_data[1]}</b><br><br><i>Summary: {mod_data[2]}</i><br><br>{mod_data[3]}</div>',
                     unsafe_allow_html=True,
                 )
                 st.download_button(
-                    f"Download {mod_data[0]} Notes",
-                    f"{mod_data[1]}\n\n{mod_data[3]}",
-                    f"{mod_data[0]}_Notes.txt",
+                    f"Download {mod_id} Notes",
+                    f"{mod_data[1]}\n\nSummary: {mod_data[2]}\n\n{mod_data[3]}",
+                    f"{mod_id}_Notes.txt",
                 )
+
             with t_ment:
                 user_exercise = st.text_area(
-                    "Paste your practice work for AI Mentor review:"
+                    "Paste your practice work for AI Mentor review (Supports Voice & Audio Input via Sidebar):"
                 )
-                if st.button("Evaluate Work") and user_exercise.strip():
-                    with st.spinner("Evaluating..."):
+                
+                ment_aud_file = st.sidebar.audio_input("Record Voice Question for AI Mentor:")
+                
+                if st.button("Evaluate Work / Answer Query") and (user_exercise.strip() or ment_aud_file):
+                    with st.spinner("Analyzing with AI Mentor..."):
+                        content_parts = [
+                            f"You are the expert AI Mentor for {mod_data[1]} ({mod_data[3]})."
+                            f" Review the student's submission/query and provide constructive feedback or answers."
+                            f" CRITICAL INSTRUCTION: You MUST generate the entire response strictly and natively in the following output language: {st.session_state.lang}."
+                            f" Do not mix languages. Maintain an encouraging and pedagogical tone."
+                        ]
+                        
+                        if user_exercise.strip():
+                            content_parts.append(f"\nStudent Submission/Question:\n{user_exercise}")
+                            
+                        if ment_aud_file:
+                            content_parts.append("\nSpoken Audio Query:")
+                            content_parts.append(
+                                types.Part.from_bytes(
+                                    data=ment_aud_file.getvalue(), mime_type="audio/wav"
+                                )
+                            )
+
                         res = client.models.generate_content(
                             model="gemini-2.5-flash",
-                            contents=(
-                                f"Mentor for {mod_data[1]} ({mod_data[3]})."
-                                " Critique and improve this student work"
-                                f" strictly using ONLY English words, without"
-                                f" naming authors/books:\n{user_exercise}"
-                            ),
+                            contents=content_parts,
                         )
                         st.markdown(
-                            f'<div class="card">{res.text}</div>',
+                            f'<div class="card"><h4>🤖 AI Mentor Response ({st.session_state.lang}):</h4>{res.text}</div>',
                             unsafe_allow_html=True,
                         )
 
@@ -851,9 +949,7 @@ else:
                         "steps", st.session_state.steps
                     )
                     st.session_state.sb = json_data.get("storyboard", [])
-                st.success(
-                    "Loaded! Switch to 'Interactive Writing Studio'."
-                )
+                st.success("Loaded! Switch to 'Interactive Writing Studio'.")
             if colB.button("Delete Project", use_container_width=True):
                 os.remove(project_path)
                 if os.path.exists(project_path.replace(".txt", ".json")):
@@ -865,7 +961,7 @@ else:
             )
 
     # ==========================================
-    # 9. MEMBERSHIP PLANS
+    # 9. MEMBERSHIP PLANS (STRICT ADMIN ACCESS)
     # ==========================================
     elif nav == "💎 Membership Plans":
         st.header("Studio Membership Plans")
@@ -890,26 +986,35 @@ else:
                 width=240,
             )
         with colB:
-            st.info(
-                f"1. Pay via UPI QR.\n2. Send screenshot to WhatsApp"
-                f" {WA_NUM}.\n3. Enter Activation Code below for instant access:"
-            )
-            code_input = st.text_input("Activation Code:", type="password")
-            if st.button("Activate On-Time", type="primary"):
-                if code_input == ACAD_CODE:
-                    db[u["email"]]["is_academy"] = True
-                    db[u["email"]]["is_pro"] = True
-                    save_db(db)
-                    st.session_state.user["is_academy"] = True
-                    st.session_state.user["is_pro"] = True
-                    st.rerun()
-                elif code_input == PRO_CODE:
-                    db[u["email"]]["is_pro"] = True
-                    save_db(db)
-                    st.session_state.user["is_pro"] = True
-                    st.rerun()
-                else:
-                    st.error("Invalid Activation Code!")
+            if is_admin:
+                st.info(
+                    f"👑 **ADMIN ACCESS PIN:**\n1. Pay via UPI QR.\n2. Send"
+                    f" screenshot to WhatsApp {WA_NUM}.\n3. Enter Activation"
+                    " Code below for instant access:"
+                )
+                code_input = st.text_input("Activation Code:", type="password")
+                if st.button("Activate On-Time", type="primary"):
+                    if code_input == ACAD_CODE:
+                        db[u["email"]]["is_academy"] = True
+                        db[u["email"]]["is_pro"] = True
+                        save_db(db)
+                        st.session_state.user["is_academy"] = True
+                        st.session_state.user["is_pro"] = True
+                        st.rerun()
+                    elif code_input == PRO_CODE:
+                        db[u["email"]]["is_pro"] = True
+                        save_db(db)
+                        st.session_state.user["is_pro"] = True
+                        st.rerun()
+                    else:
+                        st.error("Invalid Activation Code!")
+            else:
+                st.info(
+                    "To activate your Pro or Academy membership, please complete"
+                    " the UPI payment and share the screenshot with Admin via"
+                    f" WhatsApp ({WA_NUM}). Admin will activate your account"
+                    " immediately."
+                )
 
     # ==========================================
     # 10. SETTINGS & ACCOUNT
