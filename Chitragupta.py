@@ -30,10 +30,6 @@ os.makedirs(VID_DIR, exist_ok=True)
 
 client = genai.Client(api_key=API_KEY)
 
-st.set_page_config(
-    page_title="Chitragupta AI Studio", page_icon="🔥", layout="wide"
-)
-
 # ==========================================
 # 2. LOGO, THEME & STYLING
 # ==========================================
@@ -56,6 +52,14 @@ LOGO_SVG = (
     ' y1="34" x2="62" y2="64" stroke="#0B0F19" stroke-width="2"/><circle'
     ' cx="62" cy="64" r="3.5" fill="#0B0F19"/></svg>'
 )
+
+b64_logo = base64.b64encode(LOGO_SVG.encode("utf-8")).decode("utf-8")
+LOGO_DATA_URI = f"data:image/svg+xml;base64,{b64_logo}"
+
+st.set_page_config(
+    page_title="Chitragupta AI Studio", page_icon=LOGO_DATA_URI, layout="wide"
+)
+
 LOGO_HTML = (
     f'<div style="display:flex;align-items:center;gap:12px;">{LOGO_SVG}<div><div'
     ' style="font-size:20px;font-weight:900;color:#FFD700;">CHITRAGUPTA'
@@ -63,7 +67,6 @@ LOGO_HTML = (
     " FILM STUDIO &amp; ACADEMY</div></div></div>"
 )
 
-b64_logo = base64.b64encode(LOGO_SVG.encode("utf-8")).decode("utf-8")
 pwa_manifest = {
     "name": "Chitragupta AI Studio",
     "short_name": "Chitragupta AI",
@@ -102,7 +105,7 @@ section[data-testid="stSidebar"] {{ background:#131824!important; border-right:1
 components.html(pwa_injection, height=0, width=0)
 
 # ==========================================
-# 3. MASTERCLASS MODULES (12 MODULES - TITLES ONLY)
+# 3. MASTERCLASS MODULES
 # ==========================================
 MODULES = [
     ("M01", "01 ✦ Core Premise, Logline & High-Concept Hook"),
@@ -326,7 +329,7 @@ else:
             st.rerun()
 
     # ==========================================
-    # 6. MAIN STUDIO WORKSPACE (MANUAL MASTER SCRIPT)
+    # 6. MAIN STUDIO WORKSPACE
     # ==========================================
     if nav == "✒️ Interactive Writing Studio":
         st.subheader(
@@ -622,7 +625,7 @@ else:
             st.rerun()
 
     # ==========================================
-    # 7. MASTERCLASS ACADEMY (12 MODULES & STRICT LOCK)
+    # 7. MASTERCLASS ACADEMY
     # ==========================================
     elif nav == "🎓 Masterclass Academy (₹6000)":
         st.header("Screenwriting Masterclass Academy")
@@ -674,7 +677,7 @@ else:
         if is_acad:
             st.success(
                 "🎓 Masterclass Academy Unlocked! Accessing full curriculum,"
-                " MP4 video uploads (English fixed), Book Chapters & AI Mentor."
+                " MP4 video uploads, Book Chapters & AI Mentor."
             )
 
             st.session_state.lang = st.selectbox(
@@ -701,14 +704,14 @@ else:
 
             t_vid_up, t_vid_play, t_ment = st.tabs(
                 [
-                    "📤 Upload MP4 Lesson Video (English)",
-                    "🎬 Watch Lesson Video (English)",
+                    "📤 Upload MP4 Lesson Video",
+                    "🎬 Watch Lesson Video",
                     "🤖 AI Mentor Review",
                 ]
             )
             with t_vid_up:
                 uploaded_vid = st.file_uploader(
-                    f"Upload MP4 Video Lesson for {mod_id} (English):",
+                    f"Upload MP4 Video Lesson for {mod_id}:",
                     type=["mp4"],
                 )
                 if uploaded_vid and st.button(f"Save Video for {mod_id}"):
@@ -720,7 +723,7 @@ else:
             with t_vid_play:
                 vid_path = os.path.join(VID_DIR, f"{mod_id}_lesson.mp4")
                 if os.path.exists(vid_path):
-                    st.info(f"Playing uploaded English video lesson for {mod_id}.")
+                    st.info(f"Playing video lesson for {mod_id}.")
                     st.video(vid_path)
                 else:
                     st.warning(
@@ -730,37 +733,20 @@ else:
 
             with t_ment:
                 user_exercise = st.text_area(
-                    "Paste your practice work for AI Mentor review (Supports Voice & Audio Input via Sidebar):"
+                    "Paste your practice work for AI Mentor review:"
                 )
-                
-                ment_aud_file = st.sidebar.audio_input("Record Voice Question for AI Mentor:")
-                
-                if st.button("Evaluate Work / Answer Query") and (user_exercise.strip() or ment_aud_file):
+                if st.button("Evaluate Work") and user_exercise.strip():
                     with st.spinner("Analyzing with AI Mentor..."):
-                        content_parts = [
-                            f"You are the expert AI Mentor for {mod_data[1]}."
-                            f" Review the student's submission/query and provide constructive feedback or answers."
-                            f" CRITICAL INSTRUCTION: You MUST generate the entire response strictly and natively in the following output language: {st.session_state.lang}."
-                            f" Do not mix languages. Maintain an encouraging and pedagogical tone."
-                        ]
-                        
-                        if user_exercise.strip():
-                            content_parts.append(f"\nStudent Submission/Question:\n{user_exercise}")
-                            
-                        if ment_aud_file:
-                            content_parts.append("\nSpoken Audio Query:")
-                            content_parts.append(
-                                types.Part.from_bytes(
-                                    data=ment_aud_file.getvalue(), mime_type="audio/wav"
-                                )
-                            )
-
                         res = client.models.generate_content(
                             model="gemini-2.5-flash",
-                            contents=content_parts,
+                            contents=[
+                                f"You are the expert AI Mentor for {mod_data[1]}."
+                                f" Review the student's submission and provide feedback in {st.session_state.lang}."
+                                f" Submission: {user_exercise}"
+                            ],
                         )
                         st.markdown(
-                            f'<div class="card"><h4>🤖 AI Mentor Response ({st.session_state.lang}):</h4>{res.text}</div>',
+                            f'<div class="card"><h4>🤖 AI Mentor Response:</h4>{res.text}</div>',
                             unsafe_allow_html=True,
                         )
 
@@ -810,7 +796,7 @@ else:
             )
 
     # ==========================================
-    # 9. MEMBERSHIP PLANS (STRICT ADMIN ACCESS)
+    # 9. MEMBERSHIP PLANS
     # ==========================================
     elif nav == "💎 Membership Plans":
         st.header("Studio Membership Plans")
