@@ -36,22 +36,22 @@ st.set_page_config(
 # ==========================================
 LOGO_SVG = (
     '<svg width="52" height="52" viewBox="0 0 120 120"'
-    ' xmlns="http://w3.org"><defs><linearGradient id="g" x1="0%" y1="0%"'
-    ' x2="100%" y2="100%"><stop offset="0%" stop-color="#FFF099"/><stop'
-    ' offset="50%" stop-color="#FFD700"/><stop offset="100%"'
-    ' stop-color="#B8860B"/></linearGradient><linearGradient id="f" x1="0%"'
-    ' y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#FF2A00"/><stop'
-    ' offset="50%" stop-color="#FF8C00"/><stop offset="100%"'
-    ' stop-color="#FFEA00"/></linearGradient></defs><circle cx="60" cy="60"'
-    ' r="54" fill="#0B0F19" stroke="url(#g)" stroke-width="3.5"/><path d="M88'
-    " 30 C68 12, 32 16, 20 46 C10 72, 26 102, 58 104 C74 105, 86 98, 92 88"
-    " C78 96, 56 96, 42 82 C28 68, 30 42, 48 28 C60 20, 76 22, 88 30 Z"`"
-    ' fill="url(#f)"/><path d="M82 18 C74 22, 68 26, 74 32 C78 28, 84 26, 88 30'
-    ' C88 24, 86 20, 82 18 Z" fill="#FFEA00"/><path d="M62 34 L78 66 L68 90'
-    ' L56 90 L46 66 Z" fill="url(#g)" stroke="#78350F"'
-    ' stroke-width="1.2"/><line x1="62" y1="34" x2="62" y2="64" stroke="#0B0F19"'
-    ' stroke-width="2"/><circle cx="62" cy="64" r="3.5"'
-    ' fill="#0B0F19"/></svg>'
+    ' xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g"'
+    ' x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%"'
+    ' stop-color="#FFF099"/><stop offset="50%" stop-color="#FFD700"/><stop'
+    ' offset="100%" stop-color="#B8860B"/></linearGradient><linearGradient'
+    ' id="f" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%"'
+    ' stop-color="#FF2A00"/><stop offset="50%" stop-color="#FF8C00"/><stop'
+    ' offset="100%" stop-color="#FFEA00"/></linearGradient></defs><circle'
+    ' cx="60" cy="60" r="54" fill="#0B0F19" stroke="url(#g)"'
+    ' stroke-width="3.5"/><path d="M88 30 C68 12, 32 16, 20 46 C10 72, 26 102,'
+    " 58 104 C74 105, 86 98, 92 88 C78 96, 56 96, 42 82 C28 68, 30 42, 48"
+    ' 28 C60 20, 76 22, 88 30 Z" fill="url(#f)"/><path d="M82 18 C74 22, 68'
+    ' 26, 74 32 C78 28, 84 26, 88 30 C88 24, 86 20, 82 18 Z"'
+    ' fill="#FFEA00"/><path d="M62 34 L78 66 L68 90 L56 90 L46 66 Z"'
+    ' fill="url(#g)" stroke="#78350F" stroke-width="1.2"/><line x1="62"'
+    ' y1="34" x2="62" y2="64" stroke="#0B0F19" stroke-width="2"/><circle'
+    ' cx="62" cy="64" r="3.5" fill="#0B0F19"/></svg>'
 )
 LOGO_HTML = (
     f'<div style="display:flex;align-items:center;gap:12px;">{LOGO_SVG}<div><div'
@@ -921,7 +921,11 @@ else:
             new_name, new_phone = st.text_input(
                 "Writer Name:", u["name"]
             ), st.text_input("Phone:", u["phone"], max_chars=10)
-            if st.button("Save Profile") and new_name.strip() and re.match(r"^[6-9]\d{9}$", new_phone.strip()):
+            if (
+                st.button("Save Profile")
+                and new_name.strip()
+                and re.match(r"^[6-9]\d{9}$", new_phone.strip())
+            ):
                 db[u["email"]]["name"] = new_name.strip()
                 db[u["email"]]["phone"] = new_phone.strip()
                 save_db(db)
@@ -932,13 +936,23 @@ else:
             st.session_state.theme = st.select_slider(
                 "Paper Theme:", options=["Light", "Dark"]
             )
-            st.session_state.fsize = st.slider("Font Size:", 12, 20, st.session_state.fsize)
+            st.session_state.fsize = st.slider(
+                "Font Size:", 12, 20, st.session_state.fsize
+            )
         with tab_pass:
-            old_p, new_p = st.text_input("Old Password:", type="password"), st.text_input("New Password:", type="password")
+            old_p, new_p = st.text_input(
+                "Old Password:", type="password"
+            ), st.text_input("New Password:", type="password")
             if st.button("Change Password"):
-                if db[u["email"]]["password"] in (hpw(old_p), old_p) and len(new_p) >= 4:
+                if db[u["email"]]["password"] in (
+                    hpw(old_p),
+                    old_p,
+                ) and len(new_p) >= 4:
                     db[u["email"]]["password"] = hpw(new_p)
                     save_db(db)
                     st.success("Password changed!")
                 else:
-                    st.error("Check old password or new password length (minimum 4 characters).")
+                    st.error(
+                        "Check old password or new password length (minimum 4"
+                        " characters)."
+                    )
