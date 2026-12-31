@@ -102,143 +102,21 @@ section[data-testid="stSidebar"] {{ background:#131824!important; border-right:1
 components.html(pwa_injection, height=0, width=0)
 
 # ==========================================
-# 3. MASTERCLASS MODULES (12 MODULES)
+# 3. MASTERCLASS MODULES (12 MODULES - TITLES ONLY)
 # ==========================================
 MODULES = [
-    (
-        "M01",
-        "01 ✦ Core Premise, Logline & High-Concept Hook",
-        "Condensing a cinematic vision into a high-concept logline. Combining irony, audience appeal, and ticking-clock stakes. Crafting the irresistible hook.",
-        (
-            "MODULE 1: CORE PREMISE & LOGLINE\nCrafting a high-concept logline requires"
-            " identifying the protagonist, inciting incident, primary goal, and"
-            " ticking-clock stakes. Ensure the premise contains inherent conflict"
-            " and audience appeal without revealing the final climax."
-        ),
-    ),
-    (
-        "M02",
-        "02 ✦ Architecture of Character Development",
-        "Flawed heroes, internal lies, and the duality of Want versus Need. Designing worthy antagonists with opposing moral worldviews.",
-        (
-            "MODULE 2: CHARACTER ARCHITECTURE\nCharacters drive the narrative"
-            " engine. A compelling protagonist must possess an active external"
-            " 'Want' and a deeply buried internal 'Need'. The antagonist must"
-            " serve as a worthy mirror, fighting for the same objective from an"
-            " opposing moral framework."
-        ),
-    ),
-    (
-        "M03",
-        "03 ✦ Theme, Moral Premise & Psychological Truth",
-        "Plot is what happens; theme is what it means. Forcing the protagonist to abandon their psychological lie through escalating conflict.",
-        (
-            "MODULE 3: THEME & MORAL PREMISE\nTheme represents the moral argument"
-            " of the film. Construct a narrative where the protagonist begins"
-            " clinging to a psychological 'Lie' and is relentlessly tested until"
-            " they embrace the 'Truth' to achieve resolution."
-        ),
-    ),
-    (
-        "M04",
-        "04 ✦ 3-Act Structure & Crucial Narrative Beats",
-        "Mastering structural architecture. Act 1 setup, the catalyst, Plot Point 1, the midpoint shift, and the 'All is Lost' moment.",
-        (
-            "MODULE 4: 3-ACT STRUCTURE & BEATS\nThe structural integrity relies"
-            " on critical milestones: the Inciting Incident disrupts the status"
-            " quo, Plot Point 1 commits the hero to the journey, the Midpoint"
-            " raises the stakes irreversibly, and the 'All is Lost' moment forces"
-            " total surrender."
-        ),
-    ),
-    (
-        "M05",
-        "05 ✦ Scene Dynamics, Micro-Arcs & Polarity Shifts",
-        "Treating every scene as a mini-movie. Ensuring emotional or tactical polarity shifts from positive to negative or vice versa.",
-        (
-            "MODULE 5: SCENE DYNAMICS & POLARITY SHIFT\nEvery scene must function"
-            " as a micro-story possessing its own beginning, middle, and end. To"
-            " maintain relentless pacing, execute a distinct polarity shift in"
-            " every sequence, flipping the emotional charge."
-        ),
-    ),
-    (
-        "M06",
-        "06 ✦ Conflict Types, Escalation & Ticking Clocks",
-        "Internal, interpersonal, and extra-personal conflict. Raising stakes, compounding complications, and implementing ticking-clock mechanisms.",
-        (
-            "MODULE 6: CONFLICT ESCALATION\nStagnation is the enemy of cinema."
-            " Compound narrative velocity by layering internal psychological"
-            " turmoil, interpersonal friction, and external environmental threats."
-            " Enforce strict ticking clocks to accelerate decision-making."
-        ),
-    ),
-    (
-        "M07",
-        "07 ✦ Cinematic Genres, Sub-Genres & Tone",
-        "Navigating audience expectations across Action, Thriller, Drama, Comedy, and Sci-Fi. Blending genres to create fresh tonal landscapes.",
-        (
-            "MODULE 7: GENRE MASTERY & TONE\nUnderstand and subvert genre"
-            " conventions. Whether navigating high-octane action beats or"
-            " intimate dramatic tension, maintain strict tonal consistency while"
-            " delivering expected emotional payoffs."
-        ),
-    ),
-    (
-        "M08",
-        "08 ✦ Subtext, Visual Storytelling & 'Show, Don't Tell'",
-        "Translating internal states into externalized cinematic action. Mastering subtext: what characters truly mean versus what they articulate.",
-        (
-            "MODULE 8: SUBTEXT & VISUAL STORYTELLING\nCinema is a visual medium."
-            " Externalize internal emotional states through blocking, action, and"
-            " environment. Bury character motivations within subtextual layers"
-            " rather than relying on expositional dialogue."
-        ),
-    ),
-    (
-        "M09",
-        "09 ✦ Master Dialogue Writing & Voice Differentiation",
-        "Expository, dynamic, and character-defining dialogue. Implementing rhythm, cadence, subtextual power, and punchy dramatic delivery.",
-        (
-            "MODULE 9: MASTER DIALOGUE WRITING\nEffective dialogue serves"
-            " character revelation and conflict escalation. Eliminate exposition."
-            " Ensure distinct voice differentiation among characters, utilizing"
-            " rhythm, cadence, and subtextual withholding."
-        ),
-    ),
-    (
-        "M10",
-        "10 ✦ Sub-Plots, B-Stories & Narrative Pacing",
-        "Weaving secondary narrative threads to illuminate the main theme. Balancing pacing, tension release, and narrative momentum.",
-        (
-            "MODULE 10: SUB-PLOTS & PACING\nweave secondary narrative threads"
-            " (B-Stories) to structurally support and mirror the central thematic"
-            " argument. Regulate narrative pacing by alternating high-intensity"
-            " sequences with moments of strategic decompression."
-        ),
-    ),
-    (
-        "M11",
-        "11 ✦ Climax, Crisis & Emotional Resolution",
-        "The ultimate crucible. Synthesizing the moral argument into a climactic confrontation. Delivering earned emotional payoffs.",
-        (
-            "MODULE 11: CLIMAX & RESOLUTION\nThe climax represents the ultimate"
-            " crucible where the protagonist's internal growth directly dictates"
-            " their external success. Deliver an emotionally resonant resolution"
-            " that fulfills the narrative promise."
-        ),
-    ),
-    (
-        "M12",
-        "12 ✦ Master Screenplay Formatting & Auto-Storyboarding",
-        "Industry-standard formatting rules. Translating written action into visual storyboards, camera angles, and shot lists.",
-        (
-            "MODULE 12: MASTER SCREENPLAY & STORYBOARD\nAdhere strictly to"
-            " industry-standard screenplay formatting. Translate dynamic visual"
-            " action into precise cinematic terminology, defining camera angles,"
-            " lighting moods, and shot composition."
-        ),
-    ),
+    ("M01", "01 ✦ Core Premise, Logline & High-Concept Hook"),
+    ("M02", "02 ✦ Architecture of Character Development"),
+    ("M03", "03 ✦ Theme, Moral Premise & Psychological Truth"),
+    ("M04", "04 ✦ 3-Act Structure & Crucial Narrative Beats"),
+    ("M05", "05 ✦ Scene Dynamics, Micro-Arcs & Polarity Shifts"),
+    ("M06", "06 ✦ Conflict Types, Escalation & Ticking Clocks"),
+    ("M07", "07 ✦ Cinematic Genres, Sub-Genres & Tone"),
+    ("M08", "08 ✦ Subtext, Visual Storytelling & 'Show, Don't Tell'"),
+    ("M09", "09 ✦ Master Dialogue Writing & Voice Differentiation"),
+    ("M10", "10 ✦ Sub-Plots, B-Stories & Narrative Pacing"),
+    ("M11", "11 ✦ Climax, Crisis & Emotional Resolution"),
+    ("M12", "12 ✦ Master Screenplay Formatting & Auto-Storyboarding"),
 ]
 
 # ==========================================
@@ -329,7 +207,6 @@ def save_proj(email, title, genre, steps, sb):
 
 STEPS = [m[1] for m in MODULES]
 
-# Initialize session state variables cleanly
 for k, v in [
     ("logged_in", False),
     ("user", {}),
@@ -491,7 +368,6 @@ else:
         )
         st.session_state.idx = STEPS.index(step_select)
 
-        # Multi-modal Input Tabs
         tab_v, tab_t, tab_i = st.tabs(
             ["🎙️ Voice Input", "⌨️ Text Input", "🖼️ Photo/Document Upload"]
         )
@@ -656,7 +532,6 @@ else:
                 except Exception as e:
                     st.error(f"Execution Error: {e}")
 
-        # Display and Editing Section
         output_content = st.session_state.steps[step_select]
         st.markdown("---")
         bg_color = (
@@ -763,7 +638,7 @@ else:
         with col1:
             st.subheader("12-Module Master Curriculum")
             for m in MODULES:
-                st.markdown(f"✦ **{m[1]}**\n  *Concept: {m[2]}*")
+                st.markdown(f"✦ **{m[1]}**")
         with col2:
             st.subheader("Instant Activation (₹6,000)")
             st.image(
@@ -772,7 +647,6 @@ else:
                 width=240,
             )
 
-            # ONLY show activation code input if the user is the Admin
             if is_admin:
                 st.info(
                     f"👑 **ADMIN ACCESS PIN:**\n1. Pay via UPI QR.\n2. Send"
@@ -797,14 +671,12 @@ else:
                     f" ({WA_NUM}). Admin will activate your account."
                 )
 
-        # STRICT LOCK: Only allow access if is_acad is True
         if is_acad:
             st.success(
                 "🎓 Masterclass Academy Unlocked! Accessing full curriculum,"
                 " MP4 video uploads (English fixed), Book Chapters & AI Mentor."
             )
 
-            # Global language selector ONLY for Book Chapters and AI Mentor
             st.session_state.lang = st.selectbox(
                 "🌐 Select Book & Mentor Language:",
                 [
@@ -819,17 +691,6 @@ else:
                 ],
             )
 
-            full_workbook = "\n\n".join(
-                f"{m[1]}\n{'-'*40}\nConcept: {m[2]}\n\n{m[3]}" for m in MODULES
-            )
-            st.download_button(
-                "Download Complete Masterclass Book (.txt)",
-                full_workbook,
-                "Masterclass_Workbook.txt",
-                use_container_width=True,
-                type="primary",
-            )
-
             selected_module_title = st.selectbox(
                 "Select Masterclass Module:", [m[1] for m in MODULES]
             )
@@ -838,11 +699,10 @@ else:
             )
             mod_id = mod_data[0]
 
-            t_vid_up, t_vid_play, t_book, t_ment = st.tabs(
+            t_vid_up, t_vid_play, t_ment = st.tabs(
                 [
                     "📤 Upload MP4 Lesson Video (English)",
                     "🎬 Watch Lesson Video (English)",
-                    "📖 Book Chapter & Notes",
                     "🤖 AI Mentor Review",
                 ]
             )
@@ -868,17 +728,6 @@ else:
                         " an MP4 file in the 'Upload MP4 Lesson Video' tab."
                     )
 
-            with t_book:
-                st.markdown(
-                    f'<div class="book"><b>{mod_data[1]}</b><br><br><i>Summary: {mod_data[2]}</i><br><br>{mod_data[3]}</div>',
-                    unsafe_allow_html=True,
-                )
-                st.download_button(
-                    f"Download {mod_id} Notes",
-                    f"{mod_data[1]}\n\nSummary: {mod_data[2]}\n\n{mod_data[3]}",
-                    f"{mod_id}_Notes.txt",
-                )
-
             with t_ment:
                 user_exercise = st.text_area(
                     "Paste your practice work for AI Mentor review (Supports Voice & Audio Input via Sidebar):"
@@ -889,7 +738,7 @@ else:
                 if st.button("Evaluate Work / Answer Query") and (user_exercise.strip() or ment_aud_file):
                     with st.spinner("Analyzing with AI Mentor..."):
                         content_parts = [
-                            f"You are the expert AI Mentor for {mod_data[1]} ({mod_data[3]})."
+                            f"You are the expert AI Mentor for {mod_data[1]}."
                             f" Review the student's submission/query and provide constructive feedback or answers."
                             f" CRITICAL INSTRUCTION: You MUST generate the entire response strictly and natively in the following output language: {st.session_state.lang}."
                             f" Do not mix languages. Maintain an encouraging and pedagogical tone."
@@ -915,9 +764,9 @@ else:
                             unsafe_allow_html=True,
                         )
 
-    # ==========================================
+    # ========================
     # 8. SAVED PROJECTS
-    # ==========================================
+    # ========================
     elif nav == "🗂️ Saved Projects":
         st.header("Saved Project Binder")
         cu = re.sub(r"[^a-zA-Z0-9]", "_", u["email"])
