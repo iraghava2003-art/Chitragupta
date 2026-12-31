@@ -252,7 +252,7 @@ if not st.session_state.logged_in:
                     )
                     st.rerun()
                 else:
-                    st.error("❌ Invalid email or password!")
+                    st.error("Invalid email or password!")
         with t2:
             rn, rem, rph, rp = (
                 st.text_input("Full Name:"),
@@ -270,9 +270,9 @@ if not st.session_state.logged_in:
                     or not re.match(r"^[6-9]\d{9}$", rph.strip())
                     or not rp
                 ):
-                    st.error("
+                    st.error("Fill all fields correctly!")
                 elif ek in db:
-                    st.error("⚠️ Email already registered!")
+                    st.error("Email already registered!")
                 else:
                     db[ek] = {
                         "name": rn.strip(),
@@ -283,7 +283,7 @@ if not st.session_state.logged_in:
                         "is_academy": False,
                     }
                     save_db(db)
-                    st.success("🎉 Account created! Switch to Sign In.")
+                    st.success("Account created! Switch to Sign In.")
 
 # 6. MAIN STUDIO WORKSPACE
 else:
@@ -384,7 +384,7 @@ else:
             ]
             if not is_pro and lang not in free_langs:
                 st.error(
-                    "🔒 Upgrade to PRO in Membership Plans to unlock all"
+                    "Upgrade to PRO in Membership Plans to unlock all"
                     " additional languages!"
                 )
             else:
@@ -440,12 +440,12 @@ else:
                             and not prev_ctx.strip()
                         ):
                             st.warning(
-                                "⚠️ Record voice, type an idea, or complete"
+                                "Record voice, type an idea, or complete"
                                 " earlier pages first!"
                             )
                             st.stop()
                         with st.spinner(
-                            "🔥 Generating Master Bound Script & Auto"
+                            "Generating Master Bound Script & Auto"
                             " Storyboard..."
                         ):
                             res = client.models.generate_content(
@@ -480,10 +480,10 @@ else:
                             and not prev_ctx.strip()
                         ):
                             st.warning(
-                                "⚠️ Provide voice or text input first!"
+                                "Provide voice or text input first!"
                             )
                             st.stop()
-                        with st.spinner(f"✨ Crafting {step}..."):
+                        with st.spinner(f"Crafting {step}..."):
                             res = client.models.generate_content(
                                 model="gemini-2.5-flash", contents=inp
                             )
@@ -495,7 +495,7 @@ else:
                         st.session_state.steps,
                         st.session_state.sb,
                     )
-                    st.success(f"✅ {step} generated and saved!")
+                    st.success(f"{step} generated and saved!")
                 except Exception as e:
                     st.error(f"Error: {e}")
         out = st.session_state.steps[step]
@@ -509,9 +509,9 @@ else:
             )
             if step == "08 ✦ Master & Bound Script":
                 t_p, t_s, t_e = st.tabs([
-                    "📜 Master & Bound Script Page",
-                    "🎞️ Auto Storyboard & Camera Angles",
-                    "✏️ Edit Script",
+                    "Master & Bound Script Page",
+                    "Auto Storyboard & Camera Angles",
+                    "Edit Script",
                 ])
                 t_p.markdown(
                     f'<div class="paper" style="background:{bg};color:{fg};font-size:{st.session_state.fsize}px;">{out}</div>',
@@ -533,23 +533,23 @@ else:
                                 unsafe_allow_html=True,
                             )
                 ed = t_e.text_area("Edit Bound Script:", out, height=380)
-                if t_e.button("💾 Save Script Edits"):
+                if t_e.button("Save Script Edits"):
                     st.session_state.steps[step] = ed
                     st.rerun()
             else:
-                t_v, t_e = st.tabs([f"📄 {step} Page", "✏️ Edit Page"])
+                t_v, t_e = st.tabs([f"{step} Page", "Edit Page"])
                 t_v.markdown(
                     f'<div class="paper" style="background:{bg};color:{fg};font-size:{st.session_state.fsize}px;">{out}</div>',
                     unsafe_allow_html=True,
                 )
                 ed = t_e.text_area("Edit Page:", out, height=300)
-                if t_e.button("💾 Save Page"):
+                if t_e.button("Save Page"):
                     st.session_state.steps[step] = ed
                     st.rerun()
             if (
                 st.session_state.idx < len(STEPS) - 1
                 and st.button(
-                    f"➡️ Next Page: {STEPS[st.session_state.idx + 1]}",
+                    f"Next Page: {STEPS[st.session_state.idx + 1]}",
                     type="primary",
                 )
             ):
@@ -564,32 +564,32 @@ else:
             )
             c_d1, c_d2 = st.columns(2)
             c_d1.download_button(
-                "📥 Download Complete Bound Bible (.txt)",
+                "Download Complete Bound Bible (.txt)",
                 full_txt,
                 f"{st.session_state.title}_Bound_Script.txt",
                 use_container_width=True,
             )
-            if c_d2.button("🗑️ Reset All Pages", use_container_width=True):
+            if c_d2.button("Reset All Pages", use_container_width=True):
                 st.session_state.steps = {s: "" for s in STEPS}
                 st.session_state.sb = []
                 st.session_state.idx = 0
                 st.rerun()
 
-    # VIEW 2: ₹6,000 MASTERCLASS ACADEMY
+    # VIEW 2: MASTERCLASS ACADEMY
     elif nav == "🎓 Masterclass Academy (₹6000)":
-        st.header("🎓 Screenwriting Masterclass Academy")
+        st.header("Screenwriting Masterclass Academy")
         if not is_acad:
             st.warning(
-                "🔒 Unlock all 8 Pin-to-Pin Video Lessons, AI Mentor & Workbook"
+                "Unlock all 8 Pin-to-Pin Video Lessons, AI Mentor & Workbook"
                 " with ₹6,000 Academy Membership."
             )
             c1, c2 = st.columns(2)
             with c1:
-                st.subheader("📚 Pin-to-Pin Curriculum")
+                st.subheader("Pin-to-Pin Curriculum")
                 for m in MODULES:
                     st.markdown(f"✦ {m[1]}")
             with c2:
-                st.subheader("💳 Instant Activation (₹6,000)")
+                st.subheader("Instant Activation (₹6,000)")
                 st.image(
                     make_qr("6000", f"Acad_{u['phone']}"),
                     caption="Scan & Pay ₹6,000 via UPI",
@@ -600,7 +600,7 @@ else:
                     f" {WA_NUM}.\n3. Enter Activation Code below:"
                 )
                 ac = st.text_input("Activation Code:", type="password")
-                if st.button("🎓 Activate Now", type="primary"):
+                if st.button("Activate Now", type="primary"):
                     if ac == ACAD_CODE:
                         db[u["email"]]["is_academy"] = db[u["email"]][
                             "is_pro"
@@ -611,16 +611,17 @@ else:
                         ] = True
                         st.rerun()
                     else:
-                        st.error("        else:
+                        st.error("Invalid Activation Code!")
+        else:
             st.success(
-                "🎓 Academy Unlocked! Step-by-step Video Lessons, Book Chapters &"
+                "Academy Unlocked! Step-by-step Video Lessons, Book Chapters &"
                 " AI Mentor ready."
             )
             ebook = "\n\n".join(
                 f"{m[1]}\n{'-'*40}\n{m[3]}" for m in MODULES
             )
             st.download_button(
-                "📘 Download Complete Masterclass Book (.txt)",
+                "Download Complete Masterclass Book (.txt)",
                 ebook,
                 "Masterclass_Workbook.txt",
                 use_container_width=True,
@@ -631,7 +632,7 @@ else:
             )
             mod = next(m for m in MODULES if m[1] == sel)
             tv, tb, tm = st.tabs(
-                ["🎥 Video-Style Lesson", "📖 Book Chapter", "🤖 AI Mentor"]
+                ["Video-Style Lesson", "Book Chapter", "AI Mentor"]
             )
             with tv:
                 sl = st.select_slider(
@@ -639,9 +640,9 @@ else:
                     options=list(range(len(mod[2]))),
                     format_func=lambda i: f"Part {i+1}",
                 )
-                st.info(f"▶ Now Playing: {mod[2][sl]}")
+                st.info(f"Now Playing: {mod[2][sl]}")
                 if st.button(
-                    "🎙️ Generate Full Video Lecture Script", type="primary"
+                    "Generate Full Video Lecture Script", type="primary"
                 ):
                     with st.spinner("Preparing lecture..."):
                         res = client.models.generate_content(
@@ -661,13 +662,13 @@ else:
                     f'<div class="book">{mod[3]}</div>', unsafe_allow_html=True
                 )
                 st.download_button(
-                    f"📥 Download {mod[0]} Notes",
+                    f"Download {mod[0]} Notes",
                     f"{mod[1]}\n\n{mod[3]}",
                     f"{mod[0]}_Notes.txt",
                 )
             with tm:
                 ex = st.text_area("Paste your practice work for AI Mentor review:")
-                if st.button("✅ Evaluate Work") and ex.strip():
+                if st.button("Evaluate Work") and ex.strip():
                     with st.spinner("Evaluating..."):
                         res = client.models.generate_content(
                             model="gemini-2.5-flash",
@@ -684,7 +685,7 @@ else:
 
     # VIEW 3: SAVED PROJECTS
     elif nav == "🗂️ Saved Projects":
-        st.header("🗂️ Saved Project Binder")
+        st.header("Saved Project Binder")
         cu = re.sub(r"[^a-zA-Z0-9]", "_", u["email"])
         files = sorted(
             [
@@ -701,7 +702,7 @@ else:
             fp = os.path.join(DIR, sf)
             c1, c2 = st.columns(2)
             if c1.button(
-                "📂 Load All 8 Pages into Studio",
+                "Load All 8 Pages into Studio",
                 use_container_width=True,
                 type="primary",
             ):
@@ -713,10 +714,9 @@ else:
                         jd.get("storyboard", []),
                     )
                     st.success(
-                        "✅ Loaded! Switch to '✒️ 8-Page Script & Storyboard"
-                        " Studio'."
+                        "Loaded! Switch to '8-Page Script & Storyboard Studio'."
                     )
-            if c2.button("🗑️ Delete", use_container_width=True):
+            if c2.button("Delete", use_container_width=True):
                 os.remove(fp)
                 if os.path.exists(fp.replace(".txt", ".json")):
                     os.remove(fp.replace(".txt", ".json"))
@@ -728,7 +728,7 @@ else:
 
     # VIEW 4: MEMBERSHIP PLANS
     elif nav == "💎 Membership Plans":
-        st.header("💎 Studio Membership Plans")
+        st.header("Studio Membership Plans")
         c1, c2 = st.columns(2)
         with c1:
             pl = st.radio(
@@ -746,7 +746,7 @@ else:
             )
             st.image(
                 make_qr(amt, f"Plan_{amt}_{u['phone']}"),
-                caption=f"Scan & Pay ₹{amt} (or approved discounted amount)",
+                caption=f"Scan & Pay ₹{amt}",
                 width=240,
             )
         with c2:
@@ -755,7 +755,7 @@ else:
                 f" {WA_NUM}.\n3. Enter Activation Code below for instant access:"
             )
             cd = st.text_input("Activation Code:", type="password")
-            if st.button("✅ Activate On-Time", type="primary"):
+            if st.button("Activate On-Time", type="primary"):
                 if cd == ACAD_CODE:
                     db[u["email"]]["is_academy"] = db[u["email"]][
                         "is_pro"
@@ -771,18 +771,18 @@ else:
                     st.session_state.user["is_pro"] = True
                     st.rerun()
                 else:
-                    st.error("❌ Invalid Activation Code!")
+                    st.error("Invalid Activation Code!")
 
     # VIEW 5: SETTINGS & ACCOUNT
     elif nav == "⚙️ Settings & Account":
-        st.header("⚙️ Settings & Account")
-        t1, t2, t3 = st.tabs(["👤 Profile", "🎨 Paper Settings", "🔒 Password"])
+        st.header("Studio Settings & Account")
+        t1, t2, t3 = st.tabs(["Profile", "Paper Settings", "Password"])
         with t1:
             nn, np = st.text_input("Writer Name:", u["name"]), st.text_input(
                 "Phone:", u["phone"], max_chars=10
             )
             if (
-                st.button("💾 Save Profile")
+                st.button("Save Profile")
                 and nn.strip()
                 and re.match(r"^[6-9]\d{9}$", np.strip())
             ):
@@ -794,7 +794,7 @@ else:
                 st.session_state.user["name"], st.session_state.user[
                     "phone"
                 ] = nn.strip(), np.strip()
-                st.success("✅ Profile updated!")
+                st.success("Profile updated!")
         with t2:
             st.session_state.theme = st.selectbox(
                 "Paper Theme:",
@@ -808,12 +808,12 @@ else:
             op, nwp = st.text_input("Old Password:", type="password"), st.text_input(
                 "New Password:", type="password"
             )
-            if st.button("🔑 Change Password"):
+            if st.button("Change Password"):
                 if db[u["email"]]["password"] in (hpw(op), op) and len(nwp) >= 4:
                     db[u["email"]]["password"] = hpw(nwp)
                     save_db(db)
-                    st.success("✅ Password changed!")
+                    st.success("Password changed!")
                 else:
                     st.error(
-                        "❌ Check old password or new password length (min 4)."
+                        "Check old password or new password length (min 4)."
                     )
