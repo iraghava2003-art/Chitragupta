@@ -14,7 +14,7 @@ from google.genai import types
 # ==========================================
 # 1. SETUP & CONSTANTS
 # ==========================================
-API_KEY = st.secrets.get(
+API_KEY = os.environ.get(
     "GEMINI_API_KEY",
     "AQ.Ab8RN6KikgLxJ7_BTKNKt6oUGmAEgDGB2nsoLazkkLZDX8xxjw",
 ).strip()
