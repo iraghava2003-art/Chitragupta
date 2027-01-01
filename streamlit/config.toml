@@ -1,0 +1,13 @@
+[server]
+enableStaticServing = true
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "dark"
+primaryColor = "#F59E0B"
+backgroundColor = "#0D111A"
+secondaryBackgroundColor = "#131824"
+textColor = "#F1F5F9"
