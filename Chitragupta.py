@@ -190,7 +190,7 @@ def generate_up_qr(amount: str, narrative: str) -> bytes:
 def record_script_project(user_email: str, title: str, genre: str, step_contents: dict, storyboard_frames: list):
     safe_email = re.sub(r"[^a-zA-Z0-9]", "_", user_email)
     safe_title = re.sub(r"[^a-zA-Z0-9]", "_", title or "Untitled")
-     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+    timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
     file_prefix = f"{safe_email}__{safe_title}_{genre}_{timestamp}"
     
     formatted_text = f"PROJECT: {(title or 'UNTITLED').upper()} | GENRE: {genre}\n" + "="*50 + "\n\n" + \
@@ -543,7 +543,7 @@ def main():
                 ["English", "Telugu", "Hindi", "Tamil", "Kannada", "Malayalam", "Bengali", "Marathi"]
             )
             selected_module_title = st.select_slider("Module:", options=[m[1] for m in CURRICULUM_MODULES])
-             target_module_meta = next(m for m in CURRICULUM_MODULES if m[1] == selected_module_title)
+            target_module_meta = next(m for m in CURRICULUM_MODULES if m[1] == selected_module_title)
             target_module_id = target_module_meta[0]
             
             upload_subtab, watch_subtab, mentor_subtab = st.tabs(["Upload", "Watch", "Mentor"])
