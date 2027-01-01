@@ -30,10 +30,10 @@ os.makedirs(VID_DIR, exist_ok=True)
 client = genai.Client(api_key=API_KEY)
 
 # ==========================================
-# 2. ICONIC LOGO (C-FLAME + PEN), PWA & THEME
+# 2. OPTIMIZED ICONIC LOGO & PWA MANIFEST
 # ==========================================
 LOGO_SVG = (
-    '<svg width="128" height="128" viewBox="0 0 120 120" '
+    '<svg width="192" height="192" viewBox="0 0 120 120" '
     'xmlns="http://www.w3.org/2000/svg">'
     '<defs>'
     '<radialGradient id="bgGlow" cx="50%" cy="50%" r="50%">'
@@ -52,16 +52,13 @@ LOGO_SVG = (
     '</linearGradient>'
     '</defs>'
     '<circle cx="60" cy="60" r="58" fill="url(#bgGlow)" stroke="url(#goldGrad)" stroke-width="4"/>'
-    # C-shaped outer fire flame wrapping gracefully around the emblem
     '<path d="M96 34 C80 16, 40 16, 24 40 C10 60, 15 90, 36 103 '
     'C58 116, 84 108, 96 88 C82 98, 60 98, 44 86 '
     'C28 74, 28 52, 42 38 C56 24, 76 24, 88 36 '
     'C91 39, 98 37, 96 34 Z" fill="url(#flameC)"/>'
-    # Inner dynamic flame tongues above the pen
     '<path d="M60 14 C52 25, 54 36, 62 42 C69 34, 70 23, 60 14 Z" fill="#FEF08A"/>'
     '<path d="M42 26 C35 35, 39 44, 46 48 C51 41, 51 32, 42 26 Z" fill="#F97316"/>'
     '<path d="M78 27 C84 35, 80 44, 73 48 C68 41, 69 33, 78 27 Z" fill="#FDE047"/>'
-    # Fountain pen nib nested securely and artistically under the flames
     '<path d="M60 38 L76 74 L66 96 L54 96 L44 74 Z" fill="url(#goldGrad)" stroke="#FEF3C7" stroke-width="2"/>'
     '<line x1="60" y1="38" x2="60" y2="70" stroke="#0F172A" stroke-width="3"/>'
     '<circle cx="60" cy="70" r="5" fill="#0F172A"/>'
@@ -70,7 +67,7 @@ LOGO_SVG = (
 )
 
 b64_logo = base64.b64encode(LOGO_SVG.encode("utf-8")).decode("utf-8")
-LOGO_DATA_URI = f"data:image/svg+xml;base64,{b64_logo}"
+LOGO_DATA_URI = f"data:image/svg+xml;charset=utf-8;base64,{b64_logo}"
 
 st.set_page_config(
     page_title="Chitragupta Studio",
@@ -94,7 +91,7 @@ pwa_manifest = {
     "icons": [
         {
             "src": LOGO_DATA_URI,
-            "sizes": "128x128 512x512",
+            "sizes": "192x192 512x512",
             "type": "image/svg+xml",
             "purpose": "any maskable"
         }
@@ -103,22 +100,36 @@ pwa_manifest = {
 mb64 = base64.b64encode(json.dumps(pwa_manifest).encode("utf-8")).decode("utf-8")
 
 pwa_injection = f"""
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
 <meta name="theme-color" content="#F59E0B">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="{LOGO_DATA_URI}">
 <link rel="apple-touch-icon" href="{LOGO_DATA_URI}">
 <link rel="manifest" href="data:application/manifest+json;base64,{mb64}">
 <style>
-header {{ visibility: hidden; }}
-footer {{ visibility: hidden; }}
-#MainMenu {{ visibility: hidden; }}
+header {{ visibility: hidden !important; }}
+footer {{ visibility: hidden !important; }}
+#MainMenu {{ visibility: hidden !important; }}
 .stDeployButton {{ display: none !important; }}
-.stApp {{ background: #0D111A; color: #F1F5F9; top: 0px !important; }}
+.stApp {{ background: #0D111A !important; color: #F1F5F9 !important; top: 0px !important; }}
 section[data-testid="stSidebar"] {{ background:#131824!important; border-right:1px solid #263044; }}
 .paper {{ background:#FFF; color:#111; font-family:'Courier New', monospace; padding:36px 44px; border-radius:6px; box-shadow:0 10px 28px rgba(0,0,0,.6); max-width:850px; margin:12px auto; line-height:1.65; white-space:pre-wrap; border-top:5px solid #F59E0B; }}
 .card {{ background:#1A2234; border:1px solid #334155; border-radius:10px; padding:15px; margin-bottom:12px; }}
 .frame {{ background:#0B0F19; border:1px dashed #F59E0B; border-radius:6px; padding:13px; text-align:center; color:#FDE68A; font-family:monospace; margin:8px 0; }}
 </style>
+</head>
+<body>
+<script>
+window.addEventListener('beforeinstallprompt', (e) => {{
+    e.preventDefault();
+    window.deferredPrompt = e;
+}});
+</script>
+</body>
+</html>
 """
 components.html(pwa_injection, height=0, width=0)
 
