@@ -12,7 +12,7 @@ from google import genai
 from google.genai import types
 
 # ==========================================
-# 1. CONFIGURATION & SECRETS
+# 1. SETUP & CONSTANTS
 # ==========================================
 API_KEY = st.secrets.get(
     "GEMINI_API_KEY",
@@ -24,13 +24,14 @@ ADMIN_EMAIL = "admin@chitragupta.ai"
 PRO_CODE, ACAD_CODE = "Shasta", "Shasta6000"
 DB_FILE, DIR = "users_db.json", "saved_scripts"
 VID_DIR = "module_videos"
+
 os.makedirs(DIR, exist_ok=True)
 os.makedirs(VID_DIR, exist_ok=True)
 
-client = genai.Client(api_key=API_KEY)
+ai_client = genai.Client(api_key=API_KEY)
 
 # ==========================================
-# 2. OPTIMIZED ICONIC LOGO & ROBUST PWA
+# 2. BRANDING & PWA ASSETS
 # ==========================================
 LOGO_SVG = (
     '<svg width="192" height="192" viewBox="0 0 120 120" '
@@ -66,22 +67,16 @@ LOGO_SVG = (
     '</svg>'
 )
 
-b64_logo = base64.b64encode(LOGO_SVG.encode("utf-8")).decode("utf-8")
-LOGO_DATA_URI = f"data:image/svg+xml;charset=utf-8;base64,{b64_logo}"
+encoded_logo = base64.b64encode(LOGO_SVG.encode("utf-8")).decode("utf-8")
+LOGO_URI = f"data:image/svg+xml;charset=utf-8;base64,{encoded_logo}"
 
-st.set_page_config(
-    page_title="Chitragupta Studio",
-    page_icon=LOGO_DATA_URI,
-    layout="wide",
-)
-
-LOGO_HTML = (
+HEADER_HTML = (
     f'<div style="display:flex;align-items:center;gap:16px;">{LOGO_SVG}'
     '<div><div style="font-size:24px;font-weight:900;letter-spacing:0.5px;color:#FACC15;">CHITRAGUPTA STUDIO</div>'
     '<div style="font-size:12px;color:#94A3B8;font-weight:700;letter-spacing:1px;">✦ SCRIPT WRITING STUDIO &amp; ACADEMY</div></div></div>'
 )
 
-pwa_manifest = {
+PWA_CONFIG = {
     "name": "Chitragupta Studio",
     "short_name": "Chitragupta",
     "start_url": "./",
@@ -90,25 +85,25 @@ pwa_manifest = {
     "theme_color": "#F59E0B",
     "icons": [
         {
-            "src": LOGO_DATA_URI,
+            "src": LOGO_URI,
             "sizes": "192x192 512x512",
             "type": "image/svg+xml",
             "purpose": "any maskable"
         }
     ]
 }
-mb64 = base64.b64encode(json.dumps(pwa_manifest).encode("utf-8")).decode("utf-8")
+encoded_manifest = base64.b64encode(json.dumps(PWA_CONFIG).encode("utf-8")).decode("utf-8")
 
-pwa_injection = f"""
+PWA_HEADER_INJECTION = f"""
 <!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#F59E0B">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/svg+xml" href="{LOGO_DATA_URI}">
-<link rel="apple-touch-icon" href="{LOGO_DATA_URI}">
-<link rel="manifest" href="data:application/manifest+json;base64,{mb64}">
+<link rel="icon" type="image/svg+xml" href="{LOGO_URI}">
+<link rel="apple-touch-icon" href="{LOGO_URI}">
+<link rel="manifest" href="data:application/manifest+json;base64,{encoded_manifest}">
 <style>
 header {{ visibility: hidden !important; }}
 footer {{ visibility: hidden !important; }}
@@ -145,12 +140,11 @@ if ('serviceWorker' in navigator) {{
 </body>
 </html>
 """
-components.html(pwa_injection, height=0, width=0)
 
 # ==========================================
-# 3. MASTERCLASS MODULES
+# 3. CURRICULUM MODULES
 # ==========================================
-MODULES = [
+CURRICULUM_MODULES = [
     ("M01", "01 ✦ Core Premise, Logline & High-Concept Hook"),
     ("M02", "02 ✦ Architecture of Character Development"),
     ("M03", "03 ✦ Theme, Moral Premise & Psychological Truth"),
@@ -165,13 +159,15 @@ MODULES = [
     ("M12", "12 ✦ Master Screenplay Formatting & Auto-Storyboarding"),
 ]
 
-# ==========================================
-# 4. HELPER FUNCTIONS
-# ==========================================
-def hpw(p: str) -> str:
-    return hashlib.sha256(p.encode("utf-8")).hexdigest()
+WORKFLOW_STEPS = [m[1] for m in CURRICULUM_MODULES]
 
-def load_db() -> dict:
+# ==========================================
+# 4. STORAGE & UTILITY OPERATIONS
+# ==========================================
+def compute_hash(input_str: str) -> str:
+    return hashlib.sha256(input_str.encode("utf-8")).hexdigest()
+
+def fetch_users() -> dict:
     if not os.path.exists(DB_FILE):
         return {}
     try:
@@ -180,300 +176,509 @@ def load_db() -> dict:
     except Exception:
         return {}
 
-def save_db(d: dict) -> None:
+def persist_users(user_data: dict) -> None:
     with open(DB_FILE, "w", encoding="utf-8") as f:
-        json.dump(d, f, indent=2, ensure_ascii=False)
+        json.dump(user_data, f, indent=2, ensure_ascii=False)
 
-def make_qr(amt: str, note: str) -> bytes:
-    qr = qrcode.make(f"upi://pay?pa={UPI_ID}&pn=Chitragupta_Studio&am={amt}&cu=INR&tn={note}")
-    buf = BytesIO()
-    qr.save(buf, format="PNG")
-    return buf.getvalue()
+def generate_up_qr(amount: str, narrative: str) -> bytes:
+    upi_payload = f"upi://pay?pa={UPI_ID}&pn=Chitragupta_Studio&am={amount}&cu=INR&tn={narrative}"
+    qr_img = qrcode.make(upi_payload)
+    output_buffer = BytesIO()
+    qr_img.save(output_buffer, format="PNG")
+    return output_buffer.getvalue()
 
-def save_proj(email: str, title: str, genre: str, steps: dict, sb: list):
-    cu = re.sub(r"[^a-zA-Z0-9]", "_", email)
-    ct = re.sub(r"[^a-zA-Z0-9]", "_", title or "Untitled")
-    fn = f"{cu}__{ct}_{genre}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
-    txt = f"PROJECT: {(title or 'UNTITLED').upper()} | GENRE: {genre}\n" + "="*50 + "\n\n" + \
-          "\n\n".join(f"### {k} ###\n{v}" for k, v in steps.items() if v.strip())
-    with open(os.path.join(DIR, fn + ".txt"), "w", encoding="utf-8") as f:
-        f.write(txt)
-    with open(os.path.join(DIR, fn + ".json"), "w", encoding="utf-8") as f:
-        json.dump({"steps": steps, "storyboard": sb}, f, indent=2, ensure_ascii=False)
-    return fn + ".txt", txt
+def record_script_project(user_email: str, title: str, genre: str, step_contents: dict, storyboard_frames: list):
+    safe_email = re.sub(r"[^a-zA-Z0-9]", "_", user_email)
+    safe_title = re.sub(r"[^a-zA-Z0-9]", "_", title or "Untitled")
+     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+    file_prefix = f"{safe_email}__{safe_title}_{genre}_{timestamp}"
+    
+    formatted_text = f"PROJECT: {(title or 'UNTITLED').upper()} | GENRE: {genre}\n" + "="*50 + "\n\n" + \
+                     "\n\n".join(f"### {k} ###\n{v}" for k, v in step_contents.items() if v.strip())
+    
+    txt_path = os.path.join(DIR, file_prefix + ".txt")
+    json_path = os.path.join(DIR, file_prefix + ".json")
+    
+    with open(txt_path, "w", encoding="utf-8") as f:
+        f.write(formatted_text)
+        
+    with open(json_path, "w", encoding="utf-8") as f:
+        json.dump({"steps": step_contents, "storyboard": storyboard_frames}, f, indent=2, ensure_ascii=False)
+        
+    return txt_path, formatted_text
 
-STEPS = [m[1] for m in MODULES]
+# ==========================================
+# 5. INITIALIZE STATE
+# ==========================================
+def bootstrap_session_state():
+    defaults = {
+        "logged_in": False,
+        "user_profile": {},
+        "script_steps": {step: "" for step in WORKFLOW_STEPS},
+        "storyboard_items": [],
+        "project_title": "UNTITLED",
+        "interface_theme": "Light",
+        "font_scale": 15,
+        "active_workflow_index": 0,
+        "selected_language": "English"
+    }
+    for key, initial_value in defaults.items():
+        if key not in st.session_state:
+            st.session_state[key] = initial_value
 
-for k, v in [
-    ("logged_in", False), ("user", {}), ("steps", {s: "" for s in STEPS}),
-    ("sb", []), ("title", "UNTITLED"), ("theme", "Light"), ("fsize", 15),
-    ("idx", 0), ("lang", "English")
-]:
-    if k not in st.session_state:
-        st.session_state[k] = v
+bootstrap_session_state()
 
-st.markdown(LOGO_HTML, unsafe_allow_html=True)
+st.set_page_config(
+    page_title="Chitragupta Studio",
+    page_icon=LOGO_URI,
+    layout="wide",
+)
+
+components.html(PWA_HEADER_INJECTION, height=0, width=0)
+st.markdown(HEADER_HTML, unsafe_allow_html=True)
 st.markdown("---")
 
 # ==========================================
-# 5. AUTHENTICATION & PERSISTENT SESSION
+# 6. ROUTING & UI LAYOUT FUNCTIONS
 # ==========================================
-if not st.session_state.logged_in:
-    _, col, _ = st.columns([1, 1.3, 1])
-    with col:
+def render_auth_portal():
+    _, column_container, _ = st.columns([1, 1.3, 1])
+    with column_container:
         st.subheader("Welcome to Chitragupta Studio")
-        t1, t2 = st.tabs(["🔐 Sign In", "✨ Create Account"])
-        db = load_db()
-        with t1:
-            le = st.text_input("Email:", key="li_email")
-            lp = st.text_input("Password:", type="password", key="li_pass")
+        signin_tab, signup_tab = st.tabs(["🔐 Sign In", "✨ Create Account"])
+        user_registry = fetch_users()
+        
+        with signin_tab:
+            input_email = st.text_input("Email:", key="login_email_input")
+            input_password = st.text_input("Password:", type="password", key="login_password_input")
             if st.button("🚀 Enter Studio", use_container_width=True, type="primary"):
-                ek = le.strip().lower()
-                if ek in db and db[ek]["password"] in (hpw(lp), lp):
-                    st.session_state.logged_in = True
-                    st.session_state.user = db[ek]
-                    st.rerun()
-                else:
-                    st.error("Invalid email or password!")
-        with t2:
-            rn = st.text_input("Full Name:", key="reg_name")
-            rem = st.text_input("Email:", key="reg_email")
-            rph = st.text_input("10-Digit Phone:", max_chars=10, key="reg_phone")
-            rp = st.text_input("Password:", type="password", key="reg_pass")
+                normalised_email = input_email.strip().lower()
+                if normalised_email in user_registry:
+                    stored_cred = user_registry[normalised_email]["password"]
+                    if stored_cred in (compute_hash(input_password), input_password):
+                        st.session_state.logged_in = True
+                        st.session_state.user_profile = user_registry[normalised_email]
+                        st.rerun()
+                st.error("Invalid email or password!")
+                
+        with signup_tab:
+            reg_name = st.text_input("Full Name:", key="reg_name_input")
+            reg_email = st.text_input("Email:", key="reg_email_input")
+            reg_phone = st.text_input("10-Digit Phone:", max_chars=10, key="reg_phone_input")
+            reg_pass = st.text_input("Password:", type="password", key="reg_pass_input")
             if st.button("⚡ Create Account", use_container_width=True, type="primary"):
-                ek = rem.strip().lower()
-                if not rn.strip() or "@" not in ek or not re.match(r"^[6-9]\d{9}$", rph.strip()) or not rp:
+                normalised_email = reg_email.strip().lower()
+                valid_phone = re.match(r"^[6-9]\d{9}$", reg_phone.strip())
+                if not reg_name.strip() or "@" not in normalised_email or not valid_phone or not reg_pass:
                     st.error("Fill all fields correctly!")
-                elif ek in db:
+                elif normalised_email in user_registry:
                     st.error("Email already registered!")
                 else:
-                    db[ek] = {
-                        "name": rn.strip(), "email": ek, "phone": rph.strip(),
-                        "password": hpw(rp), "is_pro": False, "is_academy": False
+                    user_registry[normalised_email] = {
+                        "name": reg_name.strip(),
+                        "email": normalised_email,
+                        "phone": reg_phone.strip(),
+                        "password": compute_hash(reg_pass),
+                        "is_pro": False,
+                        "is_academy": False
                     }
-                    save_db(db)
+                    persist_users(user_registry)
                     st.success("Account created! Switch to Sign In.")
-else:
-    u = st.session_state.user
-    db = load_db()
-    is_acad = u.get("is_academy", False)
-    is_pro = u.get("is_pro", False) or is_acad
-    is_admin = u.get("email", "").lower() == ADMIN_EMAIL
 
+def render_sidebar(user_info: dict, is_pro_active: bool, is_academic_active: bool, is_admin: bool):
     with st.sidebar:
-        tier_label = "🔥 PRO STUDIO" if is_pro else "🌱 FREE PLAN"
-        if is_acad: tier_label = "🎓 ACADEMY + PRO"
-        if is_admin: tier_label += " 👑 (ADMIN)"
-        st.info(f"✍️ {u['name']}\n\n{tier_label}")
-        nav = st.radio(
+        tier_badge = "🔥 PRO STUDIO" if is_pro_active else "🌱 FREE PLAN"
+        if is_academic_active: 
+            tier_badge = "🎓 ACADEMY + PRO"
+        if is_admin: 
+            tier_badge += " 👑 (ADMIN)"
+            
+        st.info(f"✍️ {user_info['name']}\n\n{tier_badge}")
+        
+        selected_navigation_item = st.radio(
             "Navigation",
-            ["✒️ Interactive Writing Studio", "🎓 Masterclass Academy (₹6000)", "🗂️ Saved Projects", "💎 Membership Plans", "⚙️ Settings & Account"],
+            [
+                "✒️ Interactive Writing Studio",
+                "🎓 Masterclass Academy (₹6000)",
+                "🗂️ Saved Projects",
+                "💎 Membership Plans",
+                "⚙️ Settings & Account"
+            ],
             label_visibility="collapsed"
         )
         st.markdown("---")
-        st.session_state.title = st.text_input("🎬 Project Title:", value=st.session_state.title)
-        done = sum(1 for v in st.session_state.steps.values() if v.strip())
-        st.caption(f"📊 Pages Completed: {done} / {len(STEPS)}")
-        st.progress(done / len(STEPS))
+        st.session_state.project_title = st.text_input("🎬 Project Title:", value=st.session_state.project_title)
+        
+        progress_count = sum(1 for text_block in st.session_state.script_steps.values() if text_block.strip())
+        st.caption(f"📊 Pages Completed: {progress_count} / {len(WORKFLOW_STEPS)}")
+        st.progress(progress_count / len(WORKFLOW_STEPS))
+        
         if st.button("🚪 Sign Out", use_container_width=True):
             st.session_state.logged_in = False
-            st.session_state.user = {}
+            st.session_state.user_profile = {}
             st.rerun()
+            
+    return selected_navigation_item
 
-    # ==========================================
-    # 6. MAIN STUDIO WORKSPACE
-    # ==========================================
-    if nav == "✒️ Interactive Writing Studio":
-        st.subheader(f"📜 {st.session_state.title.upper()} — Written by {u['name']}")
-        if not is_pro:
+# ==========================================
+# 7. WORKSPACE EXECUTION LOGIC
+# ==========================================
+def run_ai_consultation(stage_name: str, genre: str, title: str, user_name: str, prev_context: str, rules_enforcement: str, audio_file, text_notes, uploaded_assets):
+    prompt_text = f"Master Screenplay Consultant. Title: {title}, Genre: {genre}, Stage: {stage_name}.{rules_enforcement}\nPrevious stages context:\n{prev_context}"
+    payload_parts = [prompt_text]
+    
+    if audio_file:
+        payload_parts.append(types.Part.from_bytes(data=audio_file.getvalue(), mime_type="audio/wav"))
+    if text_notes.strip():
+        payload_parts.append(f"\nInput Notes: {text_notes}")
+    if uploaded_assets:
+        for asset in uploaded_assets:
+            mime_type = "application/pdf" if asset.type == "application/pdf" else "image/jpeg"
+            payload_parts.append(types.Part.from_bytes(data=asset.getvalue(), mime_type=mime_type))
+            
+    if not audio_file and not text_notes.strip() and not uploaded_assets and not prev_context.strip():
+        st.warning("Provide input first!")
+        st.stop()
+        
+    with st.spinner(f"Processing {stage_name}..."):
+        model_response = ai_client.models.generate_content(model="gemini-2.5-flash", contents=payload_parts)
+        return model_response.text or ""
+
+def run_storyboard_generation(stage_name: str, genre: str, title: str, user_name: str, prev_context: str, rules_enforcement: str, audio_file, text_notes, uploaded_assets):
+    prompt_text = f"Expert Hollywood Storyboard Artist. Title: {title}, Writer: {user_name}, Genre: {genre}.{rules_enforcement}\nPrevious stages context:\n{prev_context}\nNotes: {text_notes}\nReturn valid JSON with key 'storyboard'."
+    payload_parts = [prompt_text]
+    
+    if audio_file:
+        payload_parts.append(types.Part.from_bytes(data=audio_file.getvalue(), mime_type="audio/wav"))
+    if uploaded_assets:
+        for asset in uploaded_assets:
+            mime_type = "application/pdf" if asset.type == "application/pdf" else "image/jpeg"
+            payload_parts.append(types.Part.from_bytes(data=asset.getvalue(), mime_type=mime_type))
+            
+    with st.spinner("Generating Auto-Storyboard Sequence..."):
+        model_response = ai_client.models.generate_content(
+            model="gemini-2.5-flash", 
+            contents=payload_parts, 
+            config=types.GenerateContentConfig(response_mime_type="application/json")
+        )
+        parsed_json = json.loads(model_response.text or "{}")
+        return parsed_json.get("storyboard", [])
+
+# ==========================================
+# 8. MAIN APPLICATION CONTROLLER
+# ==========================================
+def main():
+    if not st.session_state.logged_in:
+        render_auth_portal()
+        return
+
+    current_user = st.session_state.user_profile
+    active_db = fetch_users()
+    
+    is_academic_user = current_user.get("is_academy", False)
+    is_pro_user = current_user.get("is_pro", False) or is_academic_user
+    is_admin_user = current_user.get("email", "").lower() == ADMIN_EMAIL
+
+    active_view = render_sidebar(current_user, is_pro_user, is_academic_user, is_admin_user)
+
+    # ------------------------------------------
+    # VIEW: Writing Studio
+    # ------------------------------------------
+    if active_view == "✒️ Interactive Writing Studio":
+        st.subheader(f"📜 {st.session_state.project_title.upper()} — Written by {current_user['name']}")
+        if not is_pro_user:
             st.error("🔒 **Membership Required:** Activate **Monthly Pro (₹200)** or higher to unlock the Studio.")
             st.info("Go to '💎 Membership Plans' to activate.")
             st.stop()
 
-        cA, _ = st.columns(2)
-        genre = cA.selectbox("🎭 Genre:", ["Action", "Thriller", "Romance", "Comedy", "Sci-Fi", "Horror", "Drama"])
+        layout_columns, _ = st.columns(2)
+        target_genre = layout_columns.selectbox("🎭 Genre:", ["Action", "Thriller", "Romance", "Comedy", "Sci-Fi", "Horror", "Drama"])
 
-        step_select = st.radio("Select Writing Stage:", STEPS, index=st.session_state.idx, horizontal=True, label_visibility="collapsed")
-        st.session_state.idx = STEPS.index(step_select)
+        active_stage = st.radio(
+            "Select Writing Stage:", 
+            WORKFLOW_STEPS, 
+            index=st.session_state.active_workflow_index, 
+            horizontal=True, 
+            label_visibility="collapsed"
+        )
+        st.session_state.active_workflow_index = WORKFLOW_STEPS.index(active_stage)
 
-        tab_v, tab_t, tab_i = st.tabs(["🎙️ Voice Input", "⌨️ Text Input", "🖼️ Photo/Document Upload"])
-        aud_file = tab_v.audio_input("Record your spoken ideas:")
-        txt_input = tab_t.text_area("Type your notes:", height=95, key="main_txt")
-        img_files = tab_i.file_uploader("Upload reference files:", accept_multiple_files=True, type=["png", "jpg", "jpeg", "pdf"], key="main_img")
+        input_voice_tab, input_text_tab, input_upload_tab = st.tabs(["🎙️ Voice Input", "⌨️ Text Input", "🖼️ Photo/Document Upload"])
+        recorded_audio = input_voice_tab.audio_input("Record your spoken ideas:")
+        text_input_value = input_text_tab.text_area("Type your notes:", height=95, key="main_text_input_area")
+        uploaded_media = input_upload_tab.file_uploader("Upload reference files:", accept_multiple_files=True, type=["png", "jpg", "jpeg", "pdf"], key="main_media_uploader")
 
-        prev_context = "\n".join(f"[{k}]\n{v}" for k, v in list(st.session_state.steps.items())[:st.session_state.idx] if v.strip())
+        accumulated_context = "\n".join(
+            f"[{step_name}]\n{content}" 
+            for step_name, content in list(st.session_state.script_steps.items())[:st.session_state.active_workflow_index] 
+            if content.strip()
+        )
         enforce_rule = " STRICT RULE: Generate the entire output strictly and purely in English. Do not use non-English scripts."
 
-        if step_select == "12 ✦ Master Screenplay Formatting & Auto-Storyboarding":
+        last_stage_name = "12 ✦ Master Screenplay Formatting & Auto-Storyboarding"
+        if active_stage == last_stage_name:
             st.info("ℹ️ Use the AI button below to generate Auto-Storyboard shots.")
             if st.button("🤖 Auto-Generate Storyboard Frames from Notes", type="primary"):
                 try:
-                    prompt_text = f"Expert Hollywood Storyboard Artist. Title: {st.session_state.title}, Writer: {u['name']}, Genre: {genre}.{enforce_rule}\nPrevious stages context:\n{prev_context}\nNotes: {txt_input}\nReturn valid JSON with key 'storyboard'."
-                    content_parts = [prompt_text]
-                    if aud_file: content_parts.append(types.Part.from_bytes(data=aud_file.getvalue(), mime_type="audio/wav"))
-                    if img_files:
-                        for img in img_files: content_parts.append(types.Part.from_bytes(data=img.getvalue(), mime_type="application/pdf" if img.type == "application/pdf" else "image/jpeg"))
-                    with st.spinner("Generating Auto-Storyboard Sequence..."):
-                        response = client.models.generate_content(model="gemini-2.5-flash", contents=content_parts, config=types.GenerateContentConfig(response_mime_type="application/json"))
-                        data = json.loads(response.text or "{}")
-                        st.session_state.sb = data.get("storyboard", [])
-                        st.success("Auto-Storyboard generated!")
-                except Exception as e: st.error(f"Storyboarding Error: {e}")
+                    generated_sb_data = run_storyboard_generation(
+                        active_stage, target_genre, st.session_state.project_title, 
+                        current_user['name'], accumulated_context, enforce_rule, 
+                        recorded_audio, text_input_value, uploaded_media
+                    )
+                    st.session_state.storyboard_items = generated_sb_data
+                    st.success("Auto-Storyboard generated!")
+                except Exception as ex:
+                    st.error(f"Storyboarding Error: {ex}")
         else:
-            if st.button(f"🔥 Process & Generate Stage: {step_select}", type="primary"):
+            if st.button(f"🔥 Process & Generate Stage: {active_stage}", type="primary"):
                 try:
-                    prompt_text = f"Master Screenplay Consultant. Title: {st.session_state.title}, Genre: {genre}, Stage: {step_select}.{enforce_rule}\nPrevious stages context:\n{prev_context}"
-                    content_parts = [prompt_text]
-                    if aud_file: content_parts.append(types.Part.from_bytes(data=aud_file.getvalue(), mime_type="audio/wav"))
-                    if txt_input.strip(): content_parts.append(f"\nInput Notes: {txt_input}")
-                    if img_files:
-                        for img in img_files: content_parts.append(types.Part.from_bytes(data=img.getvalue(), mime_type="application/pdf" if img.type == "application/pdf" else "image/jpeg"))
-                    if not aud_file and not txt_input.strip() and not img_files and not prev_context.strip():
-                        st.warning("Provide input first!")
-                        st.stop()
-                    with st.spinner(f"Processing {step_select}..."):
-                        response = client.models.generate_content(model="gemini-2.5-flash", contents=content_parts)
-                        st.session_state.steps[step_select] = response.text or ""
-                    save_proj(u["email"], st.session_state.title, genre, st.session_state.steps, st.session_state.sb)
-                    st.success(f"{step_select} processed!")
-                except Exception as e: st.error(f"Execution Error: {e}")
+                    generated_content = run_ai_consultation(
+                        active_stage, target_genre, st.session_state.project_title, 
+                        current_user['name'], accumulated_context, enforce_rule, 
+                        recorded_audio, text_input_value, uploaded_media
+                    )
+                    st.session_state.script_steps[active_stage] = generated_content
+                    record_script_project(
+                        current_user["email"], st.session_state.project_title, target_genre, 
+                        st.session_state.script_steps, st.session_state.storyboard_items
+                    )
+                    st.success(f"{active_stage} processed!")
+                except Exception as ex:
+                    st.error(f"Execution Error: {ex}")
 
-        output_content = st.session_state.steps[step_select]
+        current_stage_output = st.session_state.script_steps[active_stage]
         st.markdown("---")
-        bg_color = "#FFFFFF" if st.session_state.theme == "Light" else "#1A2234"
-        fg_color = "#111111" if st.session_state.theme == "Light" else "#F1F5F9"
+        
+        bg_color = "#FFFFFF" if st.session_state.interface_theme == "Light" else "#1A2234"
+        fg_color = "#111111" if st.session_state.interface_theme == "Light" else "#F1F5F9"
 
-        if step_select == "12 ✦ Master Screenplay Formatting & Auto-Storyboarding":
-            t1, t2, t3 = st.tabs(["Document", "Storyboard", "Edit"])
-            t1.markdown(f'<div class="paper" style="background:{bg_color};color:{fg_color};">{output_content}</div>', unsafe_allow_html=True)
-            with t2:
-                if not st.session_state.sb: st.info("No frames yet.")
+        if active_stage == last_stage_name:
+            document_tab, storyboard_tab, editing_tab = st.tabs(["Document", "Storyboard", "Edit"])
+            document_tab.markdown(f'<div class="paper" style="background:{bg_color};color:{fg_color};">{current_stage_output}</div>', unsafe_allow_html=True)
+            
+            with storyboard_tab:
+                if not st.session_state.storyboard_items:
+                    st.info("No frames yet.")
                 else:
-                    cols = st.columns(2)
-                    for i, f_data in enumerate(st.session_state.sb):
-                        cols[i%2].markdown(f'<div class="frame"><b>{f_data.get("shot_number", f"SHOT {i+1}")} | 🎥 {f_data.get("camera_angle", "")}</b><br>{f_data.get("visual_action", "")}<br>💡 {f_data.get("lighting_mood", "")}<br>🔊 {f_data.get("dialogue_audio", "")}</div>', unsafe_allow_html=True)
-            ed = t3.text_area("Edit:", output_content, height=450)
-            if t3.button("Save Edits"): st.session_state.steps[step_select] = ed; st.rerun()
-        else:
-            t1, t2 = st.tabs(["Document", "Edit"])
-            t1.markdown(f'<div class="paper" style="background:{bg_color};color:{fg_color};">{output_content}</div>', unsafe_allow_html=True)
-            ed = t2.text_area("Edit:", output_content, height=350)
-            if t2.button("Save Edits"): st.session_state.steps[step_select] = ed; st.rerun()
-
-        if st.session_state.idx < len(STEPS) - 1 and st.button(f"Proceed to Next Stage: {STEPS[st.session_state.idx + 1]}", type="primary"):
-            st.session_state.idx += 1; st.rerun()
-
-        _, compl = save_proj(u["email"], st.session_state.title, genre, st.session_state.steps, st.session_state.sb)
-        c1, c2 = st.columns(2)
-        c1.download_button("Download Complete Screenplay Bible (.txt)", compl, f"{st.session_state.title}_Full_Screenplay.txt", use_container_width=True)
-        if c2.button("Reset All Stages", use_container_width=True):
-            st.session_state.steps = {s: "" for s in STEPS}; st.session_state.sb = []; st.session_state.idx = 0; st.rerun()
-
-    # ==========================================
-    # 7. MASTERCLASS ACADEMY
-    # ==========================================
-    elif nav == "🎓 Masterclass Academy (₹6000)":
-        st.header("Screenwriting Masterclass Academy")
-        if not is_acad: st.warning("🔒 Lock opened with ₹6,000.")
-        c1, c2 = st.columns(2)
-        with c1:
-            st.subheader("Curriculum")
-            for m in MODULES: st.markdown(f"✦ **{m[1]}**")
-        with c2:
-            st.subheader("Instant Activation")
-            st.image(make_qr("6000", f"Acad_{u['phone']}"), width=240)
-            if is_admin:
-                ac = st.text_input("Activation Code:", type="password")
-                if st.button("Activate Now"):
-                    if ac == ACAD_CODE: db[u["email"]]["is_academy"] = True; db[u["email"]]["is_pro"] = True; save_db(db); st.session_state.user["is_academy"] = True; st.session_state.user["is_pro"] = True; st.rerun()
-                    else: st.error("Invalid Code!")
-            else: st.info(f"Pay & share screenshot with Admin on WhatsApp ({WA_NUM}).")
-
-        if is_acad:
-            st.success("🎓 Unlocked!")
-            st.session_state.lang = st.selectbox("Language:", ["English", "Telugu", "Hindi", "Tamil", "Kannada", "Malayalam", "Bengali", "Marathi"])
-            mod_title = st.select_slider("Module:", options=[m[1] for m in MODULES])
-            mod_data = next(m for m in MODULES if m[1] == mod_title)
-            mod_id = mod_data[0]
-            t1, t2, t3 = st.tabs(["Upload", "Watch", "Mentor"])
-            with t1:
-                uv = st.file_uploader(f"Upload Video for {mod_id}:", type=["mp4"])
-                if uv and st.button(f"Save Video for {mod_id}"):
-                    with open(os.path.join(VID_DIR, f"{mod_id}_lesson.mp4"), "wb") as f: f.write(uv.getbuffer())
-                    st.success("Saved!")
-            with t2:
-                vp = os.path.join(VID_DIR, f"{mod_id}_lesson.mp4")
-                if os.path.exists(vp): st.video(vp)
-                else: st.warning("No video.")
-            with t3:
-                ue = st.text_area("Exercise:")
-                if st.button("Evaluate") and ue.strip():
-                    res = client.models.generate_content(model="gemini-2.5-flash", contents=[f"Review in {st.session_state.lang}: {ue}"])
-                    st.markdown(f'<div class="card">{res.text}</div>', unsafe_allow_html=True)
-
-    # ==========================================
-    # 8. SAVED PROJECTS
-    # ==========================================
-    elif nav == "🗂️ Saved Projects":
-        st.header("Saved Project Binder")
-        cu = re.sub(r"[^a-zA-Z0-9]", "_", u["email"])
-        p_files = sorted([f for f in os.listdir(DIR) if f.startswith(cu + "__") and f.endswith(".txt")], reverse=True)
-        if not p_files: st.info("No projects.")
-        else:
-            sel_p = st.selectbox("Project:", p_files)
-            pp = os.path.join(DIR, sel_p)
-            c1, c2 = st.columns(2)
-            if c1.button("Load into Studio", type="primary"):
-                jp = pp.replace(".txt", ".json")
-                if os.path.exists(jp):
-                    with open(jp, "r", encoding="utf-8") as f: jd = json.load(f)
-                    st.session_state.steps = jd.get("steps", st.session_state.steps)
-                    st.session_state.sb = jd.get("storyboard", [])
-                st.success("Loaded!")
-            if c2.button("Delete"):
-                os.remove(pp)
-                if os.path.exists(pp.replace(".txt", ".json")): os.remove(pp.replace(".txt", ".json"))
+                    split_cols = st.columns(2)
+                    for frame_idx, frame_payload in enumerate(st.session_state.storyboard_items):
+                        frame_header = frame_payload.get("shot_number", f"SHOT {frame_idx+1}")
+                        camera_meta = frame_payload.get("camera_angle", "")
+                        visual_content = frame_payload.get("visual_action", "")
+                        lighting_meta = frame_payload.get("lighting_mood", "")
+                        audio_meta = frame_payload.get("dialogue_audio", "")
+                        
+                        markup_string = f'<div class="frame"><b>{frame_header} | 🎥 {camera_meta}</b><br>{visual_content}<br>💡 {lighting_meta}<br>🔊 {audio_meta}</div>'
+                        split_cols[frame_idx % 2].markdown(markup_string, unsafe_allow_html=True)
+                        
+            manual_edits = editing_tab.text_area("Edit:", current_stage_output, height=450)
+            if editing_tab.button("Save Edits"):
+                st.session_state.script_steps[active_stage] = manual_edits
                 st.rerun()
-            with open(pp, "r", encoding="utf-8") as f: st.markdown(f'<div class="paper">{f.read()}</div>', unsafe_allow_html=True)
+        else:
+            document_tab, editing_tab = st.tabs(["Document", "Edit"])
+            document_tab.markdown(f'<div class="paper" style="background:{bg_color};color:{fg_color};">{current_stage_output}</div>', unsafe_allow_html=True)
+            manual_edits = editing_tab.text_area("Edit:", current_stage_output, height=350)
+            if editing_tab.button("Save Edits"):
+                st.session_state.script_steps[active_stage] = manual_edits
+                st.rerun()
 
-    # ==========================================
-    # 9. MEMBERSHIP PLANS
-    # ==========================================
-    elif nav == "💎 Membership Plans":
+        if st.session_state.active_workflow_index < len(WORKFLOW_STEPS) - 1:
+            next_step_label = WORKFLOW_STEPS[st.session_state.active_workflow_index + 1]
+            if st.button(f"Proceed to Next Stage: {next_step_label}", type="primary"):
+                st.session_state.active_workflow_index += 1
+                st.rerun()
+
+        _, consolidated_text = record_script_project(
+            current_user["email"], st.session_state.project_title, target_genre, 
+            st.session_state.script_steps, st.session_state.storyboard_items
+        )
+        
+        action_col1, action_col2 = st.columns(2)
+        download_filename = f"{st.session_state.project_title}_Full_Screenplay.txt"
+        action_col1.download_button("Download Complete Screenplay Bible (.txt)", consolidated_text, download_filename, use_container_width=True)
+        if action_col2.button("Reset All Stages", use_container_width=True):
+            st.session_state.script_steps = {step: "" for step in WORKFLOW_STEPS}
+            st.session_state.storyboard_items = []
+            st.session_state.active_workflow_index = 0
+            st.rerun()
+
+    # ------------------------------------------
+    # VIEW: Masterclass Academy
+    # ------------------------------------------
+    elif active_view == "🎓 Masterclass Academy (₹6000)":
+        st.header("Screenwriting Masterclass Academy")
+        if not is_academic_user:
+            st.warning("🔒 Lock opened with ₹6,000.")
+            
+        curriculum_col, checkout_col = st.columns(2)
+        with curriculum_col:
+            st.subheader("Curriculum")
+            for module_meta in CURRICULUM_MODULES:
+                st.markdown(f"✦ **{module_meta[1]}**")
+                
+        with checkout_col:
+            st.subheader("Instant Activation")
+            raw_qr_bytes = generate_up_qr("6000", f"Acad_{current_user['phone']}")
+            st.image(raw_qr_bytes, width=240)
+            if is_admin_user:
+                admin_activation_code = st.text_input("Activation Code:", type="password")
+                if st.button("Activate Now"):
+                    if admin_activation_code == ACAD_CODE:
+                        active_db[current_user["email"]]["is_academy"] = True
+                        active_db[current_user["email"]]["is_pro"] = True
+                        persist_users(active_db)
+                        st.session_state.user_profile["is_academy"] = True
+                        st.session_state.user_profile["is_pro"] = True
+                        st.rerun()
+                    else:
+                        st.error("Invalid Code!")
+            else:
+                st.info(f"Pay & share screenshot with Admin on WhatsApp ({WA_NUM}).")
+
+        if is_academic_user:
+            st.success("🎓 Unlocked!")
+            st.session_state.selected_language = st.selectbox(
+                "Language:", 
+                ["English", "Telugu", "Hindi", "Tamil", "Kannada", "Malayalam", "Bengali", "Marathi"]
+            )
+            selected_module_title = st.select_slider("Module:", options=[m[1] for m in CURRICULUM_MODULES])
+             target_module_meta = next(m for m in CURRICULUM_MODULES if m[1] == selected_module_title)
+            target_module_id = target_module_meta[0]
+            
+            upload_subtab, watch_subtab, mentor_subtab = st.tabs(["Upload", "Watch", "Mentor"])
+            with upload_subtab:
+                video_payload = st.file_uploader(f"Upload Video for {target_module_id}:", type=["mp4"])
+                if video_payload and st.button(f"Save Video for {target_module_id}"):
+                    target_video_location = os.path.join(VID_DIR, f"{target_module_id}_lesson.mp4")
+                    with open(target_video_location, "wb") as disk_file:
+                        disk_file.write(video_payload.getbuffer())
+                    st.success("Saved!")
+                    
+            with watch_subtab:
+                target_video_location = os.path.join(VID_DIR, f"{target_module_id}_lesson.mp4")
+                if os.path.exists(target_video_location):
+                    st.video(target_video_location)
+                else:
+                    st.warning("No video.")
+                    
+            with mentor_subtab:
+                exercise_text = st.text_area("Exercise:")
+                if st.button("Evaluate") and exercise_text.strip():
+                    evaluation_prompt = f"Review in {st.session_state.selected_language}: {exercise_text}"
+                    evaluation_result = ai_client.models.generate_content(
+                        model="gemini-2.5-flash", 
+                        contents=[evaluation_prompt]
+                    )
+                    st.markdown(f'<div class="card">{evaluation_result.text}</div>', unsafe_allow_html=True)
+
+    # ------------------------------------------
+    # VIEW: Saved Projects
+    # ------------------------------------------
+    elif active_view == "🗂️ Saved Projects":
+        st.header("Saved Project Binder")
+        sanitised_user_id = re.sub(r"[^a-zA-Z0-9]", "_", current_user["email"])
+        matching_scripts = sorted(
+            [filename for filename in os.listdir(DIR) if filename.startswith(sanitised_user_id + "__") and filename.endswith(".txt")], 
+            reverse=True
+        )
+        if not matching_scripts:
+            st.info("No projects.")
+        else:
+            selected_project_file = st.selectbox("Project:", matching_scripts)
+            full_project_path = os.path.join(DIR, selected_project_file)
+            action_col1, action_col2 = st.columns(2)
+            
+            if action_col1.button("Load into Studio", type="primary"):
+                associated_json_path = full_project_path.replace(".txt", ".json")
+                if os.path.exists(associated_json_path):
+                    with open(associated_json_path, "r", encoding="utf-8") as json_stream:
+                        persisted_state_data = json.load(json_stream)
+                    st.session_state.script_steps = persisted_state_data.get("steps", st.session_state.script_steps)
+                    st.session_state.storyboard_items = persisted_state_data.get("storyboard", [])
+                st.success("Loaded!")
+                
+            if action_col2.button("Delete"):
+                os.remove(full_project_path)
+                associated_json_path = full_project_path.replace(".txt", ".json")
+                if os.path.exists(associated_json_path):
+                    os.remove(associated_json_path)
+                st.rerun()
+                
+            with open(full_project_path, "r", encoding="utf-8") as script_stream:
+                st.markdown(f'<div class="paper">{script_stream.read()}</div>', unsafe_allow_html=True)
+
+    # ------------------------------------------
+    # VIEW: Membership Plans
+    # ------------------------------------------
+    elif active_view == "💎 Membership Plans":
         st.header("Membership Plans")
-        c1, c2 = st.columns(2)
-        with c1:
-            cp = st.radio("Plan:", ["Monthly Pro — ₹200", "Yearly Pro — ₹1000", "Masterclass Academy + Pro — ₹6000"])
-            amt = "200" if "200" in cp else ("1000" if "1000" in cp else "6000")
-            st.image(make_qr(amt, f"Plan_{amt}_{u['phone']}"), width=240)
-        with c2:
-            if is_admin:
-                ac = st.text_input("Code:", type="password")
+        ui_col1, ui_col2 = st.columns(2)
+        with ui_col1:
+            chosen_tier_label = st.radio("Plan:", ["Monthly Pro — ₹200", "Yearly Pro — ₹1000", "Masterclass Academy + Pro — ₹6000"])
+            calculated_charge_amount = "200" if "200" in chosen_tier_label else ("1000" if "1000" in chosen_tier_label else "6000")
+            raw_payment_qr = generate_up_qr(calculated_charge_amount, f"Plan_{calculated_charge_amount}_{current_user['phone']}")
+            st.image(raw_payment_qr, width=240)
+            
+        with ui_col2:
+            if is_admin_user:
+                admin_activation_code = st.text_input("Code:", type="password")
                 if st.button("Activate"):
-                    if ac == ACAD_CODE: db[u["email"]]["is_academy"] = True; db[u["email"]]["is_pro"] = True; save_db(db); st.session_state.user["is_academy"] = True; st.session_state.user["is_pro"] = True; st.rerun()
-                    elif ac == PRO_CODE: db[u["email"]]["is_pro"] = True; save_db(db); st.session_state.user["is_pro"] = True; st.rerun()
-                    else: st.error("Invalid Code!")
-            else: st.info(f"Pay & share screenshot with Admin on WhatsApp ({WA_NUM}).")
+                    if admin_activation_code == ACAD_CODE:
+                        active_db[current_user["email"]]["is_academy"] = True
+                        active_db[current_user["email"]]["is_pro"] = True
+                        persist_users(active_db)
+                        st.session_state.user_profile["is_academy"] = True
+                        st.session_state.user_profile["is_pro"] = True
+                        st.rerun()
+                    elif admin_activation_code == PRO_CODE:
+                        active_db[current_user["email"]]["is_pro"] = True
+                        persist_users(active_db)
+                        st.session_state.user_profile["is_pro"] = True
+                        st.rerun()
+                    else:
+                        st.error("Invalid Code!")
+            else:
+                st.info(f"Pay & share screenshot with Admin on WhatsApp ({WA_NUM}).")
 
-    # ==========================================
-    # 10. SETTINGS & ACCOUNT
-    # ==========================================
-    elif nav == "⚙️ Settings & Account":
+    # ------------------------------------------
+    # VIEW: Settings & Account
+    # ------------------------------------------
+    elif active_view == "⚙️ Settings & Account":
         st.header("Settings")
-        t1, t2, t3 = st.tabs(["Profile", "Theme", "Password"])
-        with t1:
-            nn = st.text_input("Name:", u["name"])
-            np = st.text_input("Phone:", u["phone"], max_chars=10)
-            if st.button("Save Profile") and nn.strip() and re.match(r"^[6-9]\d{9}$", np.strip()):
-                db[u["email"]]["name"] = nn.strip(); db[u["email"]]["phone"] = np.strip(); save_db(db)
-                st.session_state.user["name"] = nn.strip(); st.session_state.user["phone"] = np.strip(); st.success("Updated!")
-        with t2:
-            st.session_state.theme = st.select_slider("Theme:", options=["Light", "Dark"])
-            st.session_state.fsize = st.slider("Font Size:", 12, 20, st.session_state.fsize)
-        with t3:
-            op = st.text_input("Old Password:", type="password", key="opass")
-            np1 = st.text_input("New Password:", type="password", key="npass")
+        profile_tab, thematic_tab, security_tab = st.tabs(["Profile", "Theme", "Password"])
+        
+        with profile_tab:
+            updated_name_input = st.text_input("Name:", current_user["name"])
+            updated_phone_input = st.text_input("Phone:", current_user["phone"], max_chars=10)
+            valid_phone_format = re.match(r"^[6-9]\d{9}$", updated_phone_input.strip())
+            
+            if st.button("Save Profile") and updated_name_input.strip() and valid_phone_format:
+                active_db[current_user["email"]]["name"] = updated_name_input.strip()
+                active_db[current_user["email"]]["phone"] = updated_phone_input.strip()
+                persist_users(active_db)
+                st.session_state.user_profile["name"] = updated_name_input.strip()
+                st.session_state.user_profile["phone"] = updated_phone_input.strip()
+                st.success("Updated!")
+                
+        with thematic_tab:
+            st.session_state.interface_theme = st.select_slider("Theme:", options=["Light", "Dark"])
+            st.session_state.font_scale = st.slider("Font Size:", 12, 20, st.session_state.font_scale)
+            
+        with security_tab:
+            old_password_input = st.text_input("Old Password:", type="password", key="old_pass_input_field")
+            new_password_input = st.text_input("New Password:", type="password", key="new_pass_input_field")
+            
             if st.button("Change Password"):
-                if db[u["email"]]["password"] in (hpw(op), op) and len(np1) >= 4:
-                    db[u["email"]]["password"] = hpw(np1); save_db(db); st.success("Changed!")
-                else: st.error("Check old password or length.")
+                hashed_old = compute_hash(old_password_input)
+                existing_record_hash = active_db[current_user["email"]]["password"]
+                
+                if existing_record_hash in (hashed_old, old_password_input) and len(new_password_input) >= 4:
+                    active_db[current_user["email"]]["password"] = compute_hash(new_password_input)
+                    persist_users(active_db)
+                    st.success("Changed!")
+                else:
+                    st.error("Check old password or length.")
+
+if __name__ == "__main__":
+    main()
