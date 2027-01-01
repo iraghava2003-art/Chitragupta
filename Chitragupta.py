@@ -30,7 +30,7 @@ os.makedirs(VID_DIR, exist_ok=True)
 client = genai.Client(api_key=API_KEY)
 
 # ==========================================
-# 2. OPTIMIZED ICONIC LOGO & PWA MANIFEST
+# 2. OPTIMIZED ICONIC LOGO & ROBUST PWA
 # ==========================================
 LOGO_SVG = (
     '<svg width="192" height="192" viewBox="0 0 120 120" '
@@ -127,6 +127,20 @@ window.addEventListener('beforeinstallprompt', (e) => {{
     e.preventDefault();
     window.deferredPrompt = e;
 }});
+
+if ('serviceWorker' in navigator) {{
+    window.addEventListener('load', () => {{
+        navigator.serviceWorker.register('data:text/javascript;charset=utf-8,' + encodeURIComponent(`
+            self.addEventListener('install', (e) => {{ e.waitUntil(self.skipWaiting()); }});
+            self.addEventListener('activate', (e) => {{ e.waitUntil(self.clients.claim()); }});
+            self.addEventListener('fetch', (e) => {{ return; }});
+        `)).then(() => {{
+            console.log('PWA Service Worker Registered Successfully');
+        }}).catch((err) => {{
+            console.log('Service Worker registration failed: ', err);
+        }});
+    }});
+}}
 </script>
 </body>
 </html>
