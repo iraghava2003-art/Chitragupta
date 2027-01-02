@@ -10,6 +10,7 @@ import streamlit.components.v1 as components
 from google import genai
 from google.genai import types
 import hashlib
+
 # ==========================================
 # 1. SETUP & CONSTANTS
 # ==========================================
@@ -19,7 +20,7 @@ API_KEY = os.environ.get(
     "AQ.Ab8RN6KikgLxJ7_BTKNKt6oUGmAEgDGB2nsoLazkkLZDX8xxjw",
 ).strip()
 UPI_ID, WA_NUM = "9392584169-2@axl", "+91 9392584169"
-ADMIN_EMAIL = "admin@chitragupta.ai"
+ADMIN_EMAILS = ["admin@chitragupta.ai", "iraghava2003-art@gmail.com"]
 PRO_CODE, ACAD_CODE = "Shasta", "Shasta6000"
 DB_FILE, DIR = "users_db.json", "saved_scripts"
 VID_DIR = "module_videos"
@@ -216,8 +217,17 @@ def record_script_project(user_email: str, title: str, genre: str, step_contents
     return txt_path, formatted_text
 
 # ==========================================
-# 5. INITIALIZE STATE
+# 5. INITIALIZE STATE & PERSISTENT SESSION
 # ==========================================
+
+def handle_authentication_persistence():
+    params = st.query_params
+    user_registry = fetch_users()
+    
+    # Check if returning user session exists
+    if "logged_in_email" in params and params["logged_in_email"] in user_registry:
+        st.session_state.logged_in = True
+        st.session_state.user_profile = user_registry[params["logged_in_email"]]
 
 def bootstrap_session_state():
     defaults = {
@@ -236,6 +246,7 @@ def bootstrap_session_state():
             st.session_state[key] = initial_value
 
 bootstrap_session_state()
+handle_authentication_persistence()
 
 st.set_page_config(
     page_title="Chitragupta Studio",
@@ -277,11 +288,13 @@ def render_auth_portal():
                     persist_users(user_registry)
                     st.session_state.logged_in = True
                     st.session_state.user_profile = user_registry[input_email]
+                    st.query_params["logged_in_email"] = input_email
                     st.success("New account auto-created and logged in!")
                     st.rerun()
                 else:
                     st.session_state.logged_in = True
                     st.session_state.user_profile = user_registry[input_email]
+                    st.query_params["logged_in_email"] = input_email
                     st.rerun()
                     
         with signup_tab:
@@ -308,6 +321,7 @@ def render_auth_portal():
                     persist_users(user_registry)
                     st.session_state.logged_in = True
                     st.session_state.user_profile = user_registry[normalised_email]
+                    st.query_params["logged_in_email"] = normalised_email
                     st.success("Account created and logged in!")
                     st.rerun()
 
@@ -340,6 +354,8 @@ def render_sidebar(user_info: dict, is_pro_active: bool, is_academic_active: boo
         if st.button("🚪 Sign Out", use_container_width=True):
             st.session_state.logged_in = False
             st.session_state.user_profile = {}
+            if "logged_in_email" in st.query_params:
+                del st.query_params["logged_in_email"]
             st.rerun()
             
     return selected_navigation_item
@@ -399,7 +415,7 @@ def main():
     active_db = fetch_users()
     is_academic_user = current_user.get("is_academy", False)
     is_pro_user = True
-    is_admin_user = current_user.get("email", "").lower() == ADMIN_EMAIL
+    is_admin_user = current_user.get("email", "").lower() in [email.lower() for email in ADMIN_EMAILS]
     
     active_view = render_sidebar(current_user, is_pro_user, is_academic_user, is_admin_user)
 
