@@ -123,6 +123,15 @@ section[data-testid="stSidebar"] {{ background:#131824!important; border-right:1
 .paper {{ background:#FFF; color:#111; font-family:'Courier New', monospace; padding:36px 44px; border-radius:6px; box-shadow:0 10px 28px rgba(0,0,0,.6); max-width:850px; margin:12px auto; line-height:1.65; white-space:pre-wrap; border-top:5px solid #F59E0B; }}
 .card {{ background:#1A2234; border:1px solid #334155; border-radius:10px; padding:15px; margin-bottom:12px; }}
 .frame {{ background:#0B0F19; border:1px dashed #F59E0B; border-radius:6px; padding:13px; text-align:center; color:#FDE68A; font-family:monospace; margin:8px 0; }}
+/* Custom Styling for Active Stage Indication */
+div[data-testid="stRadio"] label[data-checked="true"] {{
+    background-color: #2F3E5E !important;
+    border-left: 5px solid #FACC15 !important;
+    padding-left: 10px !important;
+    border-radius: 5px !important;
+    color: #FACC15 !important;
+    font-weight: bold !important;
+}}
 </style>
 </head>
 <body>
@@ -242,7 +251,7 @@ def build_celtx_meta_header(title: str, author: str, genre: str, text_content: s
     return f"""
 <div style="background:#0F172A; border:1px solid #334155; border-radius:8px; padding:15px; margin-bottom:15px; font-family:monospace; font-size:12px; color:#94A3B8;">
     <div style="display:flex; justify-content:space-between; border-bottom:1px solid #334155; padding-bottom:8px; margin-bottom:8px; color:#FACC15; font-weight:bold;">
-        <span>📁 SCRIPT METADATA (CELTX VIEW)</span>
+        <span>📁 SCRIPT METADATA (CELTX MY PROJECT VIEW)</span>
         <span>DATE: {now_str}</span>
     </div>
     <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px;">
@@ -520,28 +529,29 @@ def main():
     if active_view == "✒️ Interactive Writing Studio":
         st.subheader(f"📜 {st.session_state.project_title.upper()} — Written by {active_db[user_email].get('name', 'User')}")
 
-        # --- 3-ACT STRUCTURE OVERVIEW DASHBOARD ---
-        st.markdown("### 🎬 3-Act Structure Overview")
-        act_cols = st.columns(3)
-        acts_grouping = {"ACT I": [], "ACT II": [], "ACT III": []}
-        for _, mod_name, act_grp in CURRICULUM_MODULES:
-            if st.session_state.script_steps.get(mod_name, "").strip():
-                acts_grouping[act_grp].append(mod_name)
-        for idx, (act_name, completed_mods) in enumerate(acts_grouping.items()):
-            act_cols[idx].info(f"**{act_name}** ({len(completed_mods)} Stages Active)\n" + (", ".join(completed_mods) if completed_mods else "None yet"))
-
         layout_columns, _ = st.columns(2)
         target_genre = layout_columns.selectbox("🎭 Genre:", ["Action", "Thriller", "Romance", "Comedy", "Sci-Fi", "Horror", "Drama"])
         active_stage = st.radio(
             "Select Writing Stage:",
             WORKFLOW_STEPS,
             index=st.session_state.active_workflow_index,
-            horizontal=True,
-            label_visibility="collapsed",
+            label_visibility="visible", # Changed to visible to clearly show selected stage indicator
         )
         st.session_state.active_workflow_index = WORKFLOW_STEPS.index(active_stage)
 
-        # Tabs configured with wide layout for notes
+        # --- 3-ACT STRUCTURE OVERVIEW DASHBOARD MOVED UNDER STAGE 4 ---
+        if active_stage == "04 ✦ 3-Act Structure & Crucial Narrative Beats":
+            st.markdown("---")
+            st.markdown("### 🎬 3-Act Structure Overview")
+            act_cols = st.columns(3)
+            acts_grouping = {"ACT I": [], "ACT II": [], "ACT III": []}
+            for _, mod_name, act_grp in CURRICULUM_MODULES:
+                if st.session_state.script_steps.get(mod_name, "").strip():
+                    acts_grouping[act_grp].append(mod_name)
+            for idx, (act_name, completed_mods) in enumerate(acts_grouping.items()):
+                act_cols[idx].info(f"**{act_name}** ({len(completed_mods)} Stages Active)\n" + (", ".join(completed_mods) if completed_mods else "None yet"))
+            st.markdown("---")
+
         input_voice_tab, input_text_tab, input_upload_tab, boundary_tab = st.tabs(
             ["🎙️ Voice Input", "⌨️ Text Input", "🖼️ Photo/Document Upload", "✍️ Boundary Script Workspace"]
         )
@@ -598,7 +608,6 @@ def main():
                         active_stage, target_genre, st.session_state.project_title,
                         active_db[user_email].get("name", "User"), accumulated_context, bs_additional_notes
                     )
-                    # Automatically format as Celtx style when generated
                     celtx_formatted_content = generate_celtx_style_script(
                         active_stage,
                         target_genre,
@@ -614,7 +623,6 @@ def main():
 
         current_stage_output = st.session_state.script_steps[active_stage]
 
-        # Populate initial content for Stage 12 using Celtx format automatically
         if active_stage == last_stage_name and not current_stage_output.strip():
             current_stage_output = generate_celtx_style_script(
                 active_stage, target_genre, st.session_state.project_title,
@@ -626,9 +634,9 @@ def main():
         bg_color = "#FFFFFF" if st.session_state.interface_theme == "Light" else "#1A2234"
         fg_color = "#111111" if st.session_state.interface_theme == "Light" else "#F1F5F9"
 
-        # Inject Celtx-style metadata header for Stage 12 and Boundary Script
+        # Apply Celtx View for Stage 09 and Boundary Script Workspace
         meta_header_html = ""
-        if active_stage in [last_stage_name, "✍️ Boundary Script Workspace"]:
+        if active_stage in [last_stage_name, "✍️ Boundary Script Workspace", "09 ✦ Master Dialogue Writing & Voice Differentiation"]:
              meta_header_html = build_celtx_meta_header(
                  st.session_state.project_title,
                  active_db[user_email].get("name", "User"),
@@ -657,7 +665,7 @@ def main():
                 st.rerun()
         else:
             document_tab, editing_tab = st.tabs(["Document", "Edit"])
-            display_content = meta_header_html + f'<div class="paper" style="background:{bg_color};color:{fg_color};">{current_stage_output}</div>' if active_stage == "✍️ Boundary Script Workspace" else f'<div class="paper" style="background:{bg_color};color:{fg_color};">{current_stage_output}</div>'
+            display_content = meta_header_html + f'<div class="paper" style="background:{bg_color};color:{fg_color};">{current_stage_output}</div>' if active_stage in ["✍️ Boundary Script Workspace", "09 ✦ Master Dialogue Writing & Voice Differentiation"] else f'<div class="paper" style="background:{bg_color};color:{fg_color};">{current_stage_output}</div>'
             document_tab.markdown(display_content, unsafe_allow_html=True)
             manual_edits = editing_tab.text_area("Edit:", current_stage_output, height=350)
             if editing_tab.button("Save Edits"):
