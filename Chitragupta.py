@@ -119,31 +119,6 @@ section[data-testid="stSidebar"] {{ background:#131824!important; border-right:1
 </style>
 </head>
 <body>
-<script>
-window.addEventListener('beforeinstallprompt', (e) => {{
-    e.preventDefault();
-    window.deferredPrompt = e;
-}});
-if ('serviceWorker' in navigator) {{
-    window.addEventListener('load', () => {{
-        navigator.serviceWorker.register('data:text/javascript;charset=utf-8,' + encodeURIComponent(`
-            self.addEventListener('install', (e) => {{
-                e.waitUntil(self.skipWaiting());
-            }});
-            self.addEventListener('activate', (e) => {{
-                e.waitUntil(self.clients.claim());
-            }});
-            self.addEventListener('fetch', (e) => {{
-                return;
-            }});
-        `)).then(() => {{
-            console.log('PWA Service Worker Registered Successfully');
-        }}).catch((err) => {{
-            console.log('Service Worker registration failed: ', err);
-        }});
-    }});
-}}
-</script>
 </body>
 </html>
 """
@@ -222,19 +197,11 @@ def record_script_project(user_email: str, title: str, genre: str, step_contents
 
 def handle_authentication_persistence():
     user_registry = fetch_users()
-    
-    # Check query params first
     params = st.query_params
+    
     if "logged_in_email" in params and params["logged_in_email"] in user_registry:
         st.session_state.logged_in = True
         st.session_state.user_profile = user_registry[params["logged_in_email"]]
-        return
-
-    # Fallback to checking local storage via JS injection if not in query params
-    # Note: components.html won't return values directly, so we use a small script that triggers rerun if needed, 
-    # but to keep it simple and stateless, we rely on checking if a stored user exists.
-    # Actually, a better approach for Streamlit to handle localStorage across reloads without custom component is tricky.
-    # We will rely on query params injection upon login.
 
 def bootstrap_session_state():
     defaults = {
@@ -282,7 +249,6 @@ def render_auth_portal():
                 if not input_email:
                     st.error("Please enter an email!")
                     return
-                # Auto-register if user doesn't exist
                 if input_email not in user_registry:
                     user_registry[input_email] = {
                         "name": input_email.split('@')[0],
@@ -656,6 +622,48 @@ def main():
                         st.error("Invalid Code!")
             else:
                 st.info(f"Pay & share screenshot with Admin on WhatsApp ({WA_NUM}).")
+
+    # ------------------------------------------
+    # VIEW: Settings & Account
+    # ------------------------------------------
+    elif active_view == "⚙️ Settings & Account":
+        st.header("Settings")
+        profile_tab, thematic_tab, security_tab = st.tabs(["Profile", "Theme", "Password"])
+        with profile_tab:
+            updated_name_input = st.text_input("Name:", current_user.get("name", "User"))
+            updated_phone_input = st.text_input("Phone:", current_user.get("phone", "9999999999"), max_chars=10)
+            valid_phone_format = re.match(r"^[6-9]\d{9}$", updated_phone_input.strip())
+            if st.button("Save Profile") and updated_name_input.strip() and valid_phone_format:
+                active_db[current_user["email"]]["name"] = updated_name_input.strip()
+                active_db[current_user["email"]]["phone"] = updated_phone_input.strip()
+                persist_users(active_db)
+                st.session_state.user_profile["name"] = updated_name_input.strip()
+                st.session_state.user_profile["phone"] = updated_phone_input.strip()
+                st.success("Updated!")
+        with thematic_tab:
+            st.session_state.interface_theme = st.select_slider("Theme:", options=["Light", "Dark"])
+            st.session_state.font_scale = st.slider("Font Size:", 12, 20, st.session_state.font_scale)
+        with security_tab:
+            old_password_input = st.text_input("Old Password:", type="password", key="old_pass_input_field")
+            new_password_input = st.text_input("New Password:", type="password", key="new_press_input_field")
+            if st.button("Change Password"):
+                hashed_old = compute_hash(old_password_input)
+                existing_record_hash = active_db[current_user["email"]]["password"]
+                if existing_record_hash in (hashed_old, old_password_input) and len(new_password_input) >= 4:
+                    active_db[current_user["email"]]["password"] = compute_hash(new_password_input)
+                    persist_users(raw_code.strip())
+                    st.session_state.user_profile["is_academy"] = True
+                    st.session_state.user_profile["is_pro"] = True
+                    st.rerun()
+                elif raw_code.strip() == PRO_CODE:
+                    active_db[current_user["email"]]["is_pro"] = True
+                    persist_users(active_db)
+                    st.session_state.user_profile["is_pro"] = True
+                    st.rerun()
+                else:
+                    st.error("Invalid Code!")
+        elif action_col2.button("🚫 Cancel & Reset", use_container_width=True):
+            st.rerun()
 
     # ------------------------------------------
     # VIEW: Settings & Account
