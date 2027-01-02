@@ -285,23 +285,9 @@ def render_auth_portal():
         user_registry = fetch_users()
 
         with signin_tab:
-            components.html(
-                """
-                <form id="signin_form" onsubmit="return false;">
-                    <div style="margin-bottom: 1rem;">
-                        <label for="email_in" style="display:block; margin-bottom: 0.5rem; font-weight:700;">Email:</label>
-                        <input type="email" id="email_in" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;">
-                    </div>
-                    <div style="margin-bottom: 1rem;">
-                        <label for="pass_in" style="display:block; margin-bottom: 0.5rem; font-weight:700;">Password:</label>
-                        <input type="password" id="pass_in" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;">
-                    </div>
-                </form>
-                """,
-                height=170,
-            )
-            input_email = st.text_input("Streamlit Fallback Email:", key="login_email_input", label_visibility="collapsed").strip().lower()
-            input_password = st.text_input("Streamlit Fallback Password:", type="password", key="login_password_input", label_visibility="collapsed")
+            st.markdown("### Enter Your Registered Credentials")
+            input_email = st.text_input("Registered Email:", key="clean_login_email_input").strip().lower()
+            input_password = st.text_input("Password:", type="password", key="clean_login_password_input")
 
             if st.button("🚀 Enter Studio", use_container_width=True, type="primary"):
                 resolved_email = input_email if input_email else ""
@@ -324,33 +310,10 @@ def render_auth_portal():
                     st.error("Email not found in registered users!")
 
         with signup_tab:
-            components.html(
-                """
-                <form id="signup_form" onsubmit="return false;">
-                    <div style="margin-bottom: 1rem;">
-                        <label for="reg_name" style="display:block; margin-bottom: 0.5rem; font-weight:700;">Full Name:</label>
-                        <input type="text" id="reg_name" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;">
-                    </div>
-                    <div style="margin-bottom: 1rem;">
-                        <label for="reg_email" style="display:block; margin-bottom: 0.5rem; font-weight:700;">Email:</label>
-                        <input type="email" id="reg_email" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;">
-                    </div>
-                    <div style="margin-bottom: 1rem;">
-                        <label for="reg_phone" style="display:block; margin-bottom: 0.5rem; font-weight:700;">10-Digit Phone:</label>
-                        <input type="tel" id="reg_phone" pattern="[6-9][0-9]{9}" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;">
-                    </div>
-                    <div style="margin-bottom: 1rem;">
-                        <label for="reg_pass" style="display:block; margin-bottom: 0.5rem; font-weight:700;">Password:</label>
-                        <input type="password" id="reg_pass" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;">
-                    </div>
-                </form>
-                """,
-                height=340,
-            )
-            reg_name = st.text_input("Fallback Name:", key="reg_name_input", label_visibility="collapsed")
-            reg_email = st.text_input("Fallback Email:", key="reg_email_input", label_visibility="collapsed")
-            reg_phone = st.text_input("Fallback Phone:", max_chars=10, key="reg_phone_input", label_visibility="collapsed")
-            reg_pass = st.text_input("Fallback Password:", type="password", key="reg_pass_input", label_visibility="collapsed")
+            reg_name = st.text_input("Full Name:", key="reg_name_input")
+            reg_email = st.text_input("Email:", key="reg_email_input")
+            reg_phone = st.text_input("10-Digit Phone:", max_chars=10, key="reg_phone_input")
+            reg_pass = st.text_input("Password:", type="password", key="reg_pass_input")
 
             if st.button("⚡ Create Account", use_container_width=True, type="primary"):
                 normalised_email = reg_email.strip().lower()
