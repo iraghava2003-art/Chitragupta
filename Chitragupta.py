@@ -21,10 +21,10 @@ API_KEY = os.environ.get(
 ).strip()
 UPI_ID, WA_NUM = "9392584169-2@axl", "+91 9392584169"
 
-# మీ రెండు అడ్మిన్ ఈమెయిల్స్ ఇక్కడ చేర్చండి (lowercase)
+# మీ అడ్మిన్ ఈమెయిల్స్ ఇక్కడ సెట్ చేయండి
 ADMIN_EMAILS = [
     "admin@chitragupta.ai",
-    "iraghava2003-art@gmail.com",
+    "iraghava2003@gmail.com",
 ]
 
 PRO_CODE, ACAD_CODE = "Shasta", "Shasta6000"
@@ -146,23 +146,6 @@ section[data-testid="stSidebar"] {{ background:#131824!important; border-right:1
     }}
   }} catch (e) {{}}
 }})();
-
-window.addEventListener("beforeinstallprompt", (e) => {{
-  e.preventDefault();
-  window.deferredPrompt = e;
-}});
-
-if ("serviceWorker" in navigator) {{
-  window.addEventListener("load", () => {{
-    navigator.serviceWorker.register(
-      "data:text/javascript;charset=utf-8," + encodeURIComponent(`
-        self.addEventListener("install", (e) => {{ e.waitUntil(self.skipWaiting()); }});
-        self.addEventListener("activate", (e) => {{ e.waitUntil(self.clients.claim()); }});
-        self.addEventListener("fetch", (e) => {{ return; }});
-      `)
-    ).catch(() => {{}});
-  }});
-}}
 </script>
 </body>
 </html>"""
@@ -305,23 +288,22 @@ def render_auth_portal():
             input_email = st.text_input("Email:", key="login_email_input").strip().lower()
             input_password = st.text_input("Password:", type="password", key="login_password_input")
             if st.button("🚀 Enter Studio", use_container_width=True, type="primary"):
-                if not input_email:
-                    st.error("Please enter an email!")
+                if not input_email or not input_password:
+                    st.error("Please enter both email and password!")
                     return
-                if input_email not in user_registry:
-                    user_registry[input_email] = {
-                        "name": input_email.split("@")[0],
-                        "email": input_email,
-                        "phone": "9999999999",
-                        "password": compute_hash(input_password) if input_password else compute_hash("password"),
-                        "is_pro": True,
-                        "is_academy": False,
-                    }
-                    persist_users(user_registry)
-                st.session_state.logged_in = True
-                st.session_state.user_profile = user_registry[input_email]
-                st.query_params["logged_in_email"] = input_email
-                st.rerun()
+                
+                # Strict database lookup
+                if input_email in user_registry:
+                    stored_hash = user_registry[input_email].get("password", "")
+                    if compute_hash(input_password) == stored_hash:
+                        st.session_state.logged_in = True
+                        st.session_state.user_profile = user_registry[input_email]
+                        st.query_params["logged_in_email"] = input_email
+                        st.rerun()
+                    else:
+                        st.error("Incorrect password!")
+                else:
+                    st.error("Email not found in registered users!")
 
         with signup_tab:
             reg_name = st.text_input("Full Name:", key="reg_name_input")
@@ -348,6 +330,7 @@ def render_auth_portal():
                     st.session_state.logged_in = True
                     st.session_state.user_profile = user_registry[normalised_email]
                     st.query_params["logged_in_email"] = normalised_email
+                    st.success("Account created and logged in!")
                     st.rerun()
 
 
@@ -664,29 +647,34 @@ def main():
             st.image(generate_up_qr(calculated_charge_amount, f"Plan_{calculated_charge_amount}_{active_db[user_email]['phone']}"), width=240)
         with ui_col2:
             if is_admin_user:
-                raw_code = st.text_input("Admin Access Code:", type="password", key="plan_code")
-                b1, b2 = st.columns(2)
-                if b1.button("Activate", use_container_width=True, type="primary"):
-                    code_val = raw_code.strip()
-                    if code_val == ACAD_CODE:
-                        active_db[user_email]["is_academy"] = True
-                        active_db[user_email]["is_pro"] = True
-                        persist_users(active_db)
-                        st.rerun()
-                    elif code_val == PRO_CODE:
-                        active_db[user_email]["is_pro"] = True
-                        persist_users(active_db)
-                        st.rerun()
-                    else:
-                        st.error("Invalid Code!")
-                if b2.button("🚫 Cancel & Reset", use_container_width=True):
-                    st.rerun()
+                st.info("👑 Admin Active: You can unlock any plan via Settings -> Admin Access.")
             else:
                 st.info(f"Pay & share screenshot with Admin on WhatsApp ({WA_NUM}).")
 
     elif active_view == "⚙️ Settings & Account":
         st.header("Settings")
-        profile_tab, thematic_tab, security_tab = st.tabs(["Profile", "Theme", "Password"])
+        profile_tab, thematic_tab, security_tab, admin_tab = st.tabs(["Profile", "Theme", "Password", "👑 Admin Access"])
+        with admin_tab:
+            st.subheader("Master System Override")
+            raw_code = st.text_input("Enter Admin Access Code:", type="password", key="admin_override_code")
+            b1, b2 = st.columns(2)
+            if b1.button("Unlock All Features", use_container_width=True, type="primary"):
+                code_val = raw_code.strip()
+                if code_val == ACAD_CODE:
+                    active_db[user_email]["is_academy"] = True
+                    active_db[user_email]["is_pro"] = True
+                    persist_users(active_db)
+                    st.success("Masterclass Academy + Pro Unlocked!")
+                    st.rerun()
+                elif code_val == PRO_CODE:
+                    active_db[user_email]["is_pro"] = True
+                    persist_users(active_db)
+                    st.success("Pro Studio Unlocked!")
+                    st.rerun()
+                else:
+                    st.error("Invalid Access Code!")
+            if b2.button("Reset Input", use_container_width=True):
+                st.rerun()
         with profile_tab:
             updated_name_input = st.text_input("Name:", active_db[user_email].get("name", "User"))
             updated_phone_input = st.text_input("Phone:", active_db[user_email].get("phone", "9999999999"), max_chars=10)
