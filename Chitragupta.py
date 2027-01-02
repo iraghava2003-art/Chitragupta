@@ -209,7 +209,6 @@ def record_script_project(user_email: str, title: str, genre: str, step_contents
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     file_prefix = f"{safe_email}__{safe_title}_{genre}_{timestamp}"
 
-    # Organize output strictly by ACT using the mapping
     act_organized_text = f"PROJECT: {(title or 'UNTITLED').upper()} | GENRE: {genre}\n" + "=" * 50 + "\n\n"
     current_act = ""
     for _, mod_name, act_grp in CURRICULUM_MODULES:
@@ -229,6 +228,31 @@ def record_script_project(user_email: str, title: str, genre: str, step_contents
         json.dump({"steps": step_contents, "storyboard": storyboard_frames}, f, indent=2, ensure_ascii=False)
 
     return txt_path, act_organized_text
+
+
+def estimate_script_metrics(text: str):
+    words = len(re.findall(r'\b\w+\b', text))
+    pages = max(1, round(words / 250))
+    return words, pages
+
+
+def build_celtx_meta_header(title: str, author: str, genre: str, text_content: str):
+    words, pages = estimate_script_metrics(text_content)
+    now_str = datetime.now().strftime("%B %d, %Y")
+    return f"""
+<div style="background:#0F172A; border:1px solid #334155; border-radius:8px; padding:15px; margin-bottom:15px; font-family:monospace; font-size:12px; color:#94A3B8;">
+    <div style="display:flex; justify-content:space-between; border-bottom:1px solid #334155; padding-bottom:8px; margin-bottom:8px; color:#FACC15; font-weight:bold;">
+        <span>📁 SCRIPT METADATA (CELTX VIEW)</span>
+        <span>DATE: {now_str}</span>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px;">
+        <div><strong>TITLE:</strong> {title.upper()}</div>
+        <div><strong>AUTHOR:</strong> {author}</div>
+        <div><strong>GENRE:</strong> {genre}</div>
+        <div><strong>EST. PAGES:</strong> ~{pages} (Words: {words})</div>
+    </div>
+</div>
+"""
 
 
 # ==========================================
@@ -432,6 +456,18 @@ def generate_boundary_script_content(stage_name, genre, title, user_name, prev_c
     return model_response.text or ""
 
 
+def generate_celtx_style_script(stage_name, genre, title, user_name, prev_context):
+    prompt = (
+        f"Generate a complete, formatted MASTER SCREENPLAY or BOUNDARY SCRIPT for Stage: {stage_name}, Project: {title}, Genre: {genre}. "
+        "Strictly use professional standard screenplay formatting with SLUGLINES (INT./EXT.), ACTION LINES, CHARACTER names centered, "
+        "DIALOGUE centered, PARENTHETICALS, and TRANSITIONS.\n"
+        f"Previous Context:\n{prev_context}"
+    )
+    with st.spinner("Generating Celtx Master Script Format..."):
+        model_response = ai_client.models.generate_content(model="gemini-2.5-flash", contents=[prompt])
+    return model_response.text or ""
+
+
 def run_storyboard_generation(stage_name, genre, title, user_name, prev_context, rules_enforcement, audio_file, text_notes, uploaded_assets):
     prompt_text = (
         f"Expert Hollywood Storyboard Artist. Title: {title}, Writer: {user_name}, Genre: {genre}."
@@ -484,7 +520,7 @@ def main():
     if active_view == "✒️ Interactive Writing Studio":
         st.subheader(f"📜 {st.session_state.project_title.upper()} — Written by {active_db[user_email].get('name', 'User')}")
 
-        # --- ACT STRUCTURE DASHBOARD HEADER ---
+        # --- 3-ACT STRUCTURE OVERVIEW DASHBOARD ---
         st.markdown("### 🎬 3-Act Structure Overview")
         act_cols = st.columns(3)
         acts_grouping = {"ACT I": [], "ACT II": [], "ACT III": []}
@@ -505,15 +541,16 @@ def main():
         )
         st.session_state.active_workflow_index = WORKFLOW_STEPS.index(active_stage)
 
+        # Tabs configured with wide layout for notes
         input_voice_tab, input_text_tab, input_upload_tab, boundary_tab = st.tabs(
             ["🎙️ Voice Input", "⌨️ Text Input", "🖼️ Photo/Document Upload", "✍️ Boundary Script Workspace"]
         )
 
         with input_voice_tab:
-            recorded_audio = st.audio_input("Record your spoken ideas:")
+            recorded_audio = st.audio_input("Record your spoken ideas (Wide Input):")
 
         with input_text_tab:
-            text_input_value = st.text_area("Type your notes:", height=95, key="main_text_input_area")
+            text_input_value = st.text_area("Type your notes (Spread Input):", height=200, key="main_text_input_area")
 
         with input_upload_tab:
             uploaded_media = st.file_uploader("Upload reference files:", accept_multiple_files=True, type=["png", "jpg", "jpeg", "pdf"], key="main_media_uploader")
@@ -527,7 +564,7 @@ def main():
         last_stage_name = "12 ✦ Master Screenplay Formatting & Auto-Storyboarding"
 
         if active_stage == last_stage_name:
-            st.info("ℹ️ Use the AI button below to generate Auto-Storyboard shots.")
+            st.info("ℹ️ Master Screenplay Celtx View activated below.")
             if st.button("🤖 Auto-Generate Storyboard Frames from Notes", type="primary"):
                 try:
                     st.session_state.storyboard_items = run_storyboard_generation(
@@ -561,20 +598,41 @@ def main():
                         active_stage, target_genre, st.session_state.project_title,
                         active_db[user_email].get("name", "User"), accumulated_context, bs_additional_notes
                     )
-                    st.session_state.script_steps[active_stage] = bs_content + "\n\n[BOUNDARY SCRIPT GENERATED]"
+                    # Automatically format as Celtx style when generated
+                    celtx_formatted_content = generate_celtx_style_script(active_ stage_name, target_genre, st.session_state.project_title, active_db[user_email].get("name", "User"), bs_content)
+                    st.session_state.script_steps[active_stage] = celtx_formatted_content + "\n\n[BOUNDARY SCRIPT GENERATED]"
                     record_script_project(user_email, st.session_state.project_title, target_genre, st.session_state.script_steps, st.session_state.storyboard_items)
                     st.success("Boundary Script successfully integrated!")
                 else:
                     st.error("Upgrade to Pro Studio to unlock Boundary Script Generation.")
 
         current_stage_output = st.session_state.script_steps[active_stage]
+
+        # Populate initial content for Stage 12 using Celtx format automatically
+        if active_stage == last_stage_name and not current_stage_output.strip():
+            current_stage_output = generate_celtx_style_script(
+                active_stage, target_genre, st.session_state.project_title,
+                active_db[user_email].get("name", "User"), accumulated_context
+            )
+            st.session_state.script_steps[active_stage] = current_stage_output
+
         st.markdown("---")
         bg_color = "#FFFFFF" if st.session_state.interface_theme == "Light" else "#1A2234"
         fg_color = "#111111" if st.session_state.interface_theme == "Light" else "#F1F5F9"
 
+        # Inject Celtx-style metadata header for Stage 12 and Boundary Script
+        meta_header_html = ""
+        if active_stage in [last_stage_name, "✍️ Boundary Script Workspace"]:
+             meta_header_html = build_celtx_meta_header(
+                 st.session_state.project_title,
+                 active_db[user_email].get("name", "User"),
+                 target_genre,
+                 current_stage_output
+             )
+
         if active_stage == last_stage_name:
             document_tab, storyboard_tab, editing_tab = st.tabs(["Document", "Storyboard", "Edit"])
-            document_tab.markdown(f'<div class="paper" style="background:{bg_color};color:{fg_color};">{current_stage_output}</div>', unsafe_allow_html=True)
+            document_tab.markdown(meta_header_html + f'<div class="paper" style="background:{bg_color};color:{fg_color};">{current_stage_output}</div>', unsafe_allow_html=True)
             with storyboard_tab:
                 if not st.session_state.storyboard_items:
                     st.info("No frames yet.")
@@ -593,7 +651,8 @@ def main():
                 st.rerun()
         else:
             document_tab, editing_tab = st.tabs(["Document", "Edit"])
-            document_tab.markdown(f'<div class="paper" style="background:{bg_color};color:{fg_color};">{current_stage_output}</div>', unsafe_allow_html=True)
+            display_content = meta_header_html + f'<div class="paper" style="background:{bg_color};color:{fg_color};">{current_stage_output}</div>' if active_stage == "✍️ Boundary Script Workspace" else f'<div class="paper" style="background:{bg_color};color:{fg_color};">{current_stage_output}</div>'
+            document_tab.markdown(display_content, unsafe_allow_html=True)
             manual_edits = editing_tab.text_area("Edit:", current_stage_output, height=350)
             if editing_tab.button("Save Edits"):
                 st.session_state.script_steps[active_stage] = manual_edits
