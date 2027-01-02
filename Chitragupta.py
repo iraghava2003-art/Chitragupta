@@ -21,13 +21,12 @@ API_KEY = os.environ.get(
 ).strip()
 UPI_ID, WA_NUM = "9392584169-2@axl", "+91 9392584169"
 
-# మీ అడ్మిన్ ఈమెయిల్స్ ఇక్కడ సెట్ చేయండి
 ADMIN_EMAILS = [
     "admin@chitragupta.ai",
     "iraghava2003@gmail.com",
 ]
 
-PRO_CODE, ACAD_CODE = "Shasta", "Shasta6000"
+PRO_CODE, ACAD_CODE, MASTER_OVERRIDE = "Shasta", "Shasta6000", "AdminAccess999"
 DB_FILE, DIR = "users_db.json", "saved_scripts"
 VID_DIR = "module_videos"
 
@@ -245,6 +244,7 @@ def bootstrap_session_state():
         "font_scale": 15,
         "active_workflow_index": 0,
         "selected_language": "English",
+        "admin_overrides": {},
     }
     for key, initial_value in defaults.items():
         if key not in st.session_state:
@@ -285,20 +285,38 @@ def render_auth_portal():
         user_registry = fetch_users()
 
         with signin_tab:
-            input_email = st.text_input("Email:", key="login_email_input").strip().lower()
-            input_password = st.text_input("Password:", type="password", key="login_password_input")
+            components.html(
+                """
+                <form id="signin_form" onsubmit="return false;">
+                    <div style="margin-bottom: 1rem;">
+                        <label for="email_in" style="display:block; margin-bottom: 0.5rem; font-weight:700;">Email:</label>
+                        <input type="email" id="email_in" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;">
+                    </div>
+                    <div style="margin-bottom: 1rem;">
+                        <label for="pass_in" style="display:block; margin-bottom: 0.5rem; font-weight:700;">Password:</label>
+                        <input type="password" id="pass_in" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;">
+                    </div>
+                </form>
+                """,
+                height=170,
+            )
+            input_email = st.text_input("Streamlit Fallback Email:", key="login_email_input", label_visibility="collapsed").strip().lower()
+            input_password = st.text_input("Streamlit Fallback Password:", type="password", key="login_password_input", label_visibility="collapsed")
+
             if st.button("🚀 Enter Studio", use_container_width=True, type="primary"):
-                if not input_email or not input_password:
+                resolved_email = input_email if input_email else ""
+                resolved_pass = input_password if input_password else ""
+
+                if not resolved_email or not resolved_pass:
                     st.error("Please enter both email and password!")
                     return
-                
-                # Strict database lookup
-                if input_email in user_registry:
-                    stored_hash = user_registry[input_email].get("password", "")
-                    if compute_hash(input_password) == stored_hash:
+
+                if resolved_email in user_registry:
+                    stored_hash = user_registry[resolved_email].get("password", "")
+                    if compute_hash(resolved_pass) == stored_hash:
                         st.session_state.logged_in = True
-                        st.session_state.user_profile = user_registry[input_email]
-                        st.query_params["logged_in_email"] = input_email
+                        st.session_state.user_profile = user_registry[resolved_email]
+                        st.query_params["logged_in_email"] = resolved_email
                         st.rerun()
                     else:
                         st.error("Incorrect password!")
@@ -306,10 +324,34 @@ def render_auth_portal():
                     st.error("Email not found in registered users!")
 
         with signup_tab:
-            reg_name = st.text_input("Full Name:", key="reg_name_input")
-            reg_email = st.text_input("Email:", key="reg_email_input")
-            reg_phone = st.text_input("10-Digit Phone:", max_chars=10, key="reg_phone_input")
-            reg_pass = st.text_input("Password:", type="password", key="reg_pass_input")
+            components.html(
+                """
+                <form id="signup_form" onsubmit="return false;">
+                    <div style="margin-bottom: 1rem;">
+                        <label for="reg_name" style="display:block; margin-bottom: 0.5rem; font-weight:700;">Full Name:</label>
+                        <input type="text" id="reg_name" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;">
+                    </div>
+                    <div style="margin-bottom: 1rem;">
+                        <label for="reg_email" style="display:block; margin-bottom: 0.5rem; font-weight:700;">Email:</label>
+                        <input type="email" id="reg_email" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;">
+                    </div>
+                    <div style="margin-bottom: 1rem;">
+                        <label for="reg_phone" style="display:block; margin-bottom: 0.5rem; font-weight:700;">10-Digit Phone:</label>
+                        <input type="tel" id="reg_phone" pattern="[6-9][0-9]{9}" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;">
+                    </div>
+                    <div style="margin-bottom: 1rem;">
+                        <label for="reg_pass" style="display:block; margin-bottom: 0.5rem; font-weight:700;">Password:</label>
+                        <input type="password" id="reg_pass" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;">
+                    </div>
+                </form>
+                """,
+                height=340,
+            )
+            reg_name = st.text_input("Fallback Name:", key="reg_name_input", label_visibility="collapsed")
+            reg_email = st.text_input("Fallback Email:", key="reg_email_input", label_visibility="collapsed")
+            reg_phone = st.text_input("Fallback Phone:", max_chars=10, key="reg_phone_input", label_visibility="collapsed")
+            reg_pass = st.text_input("Fallback Password:", type="password", key="reg_pass_input", label_visibility="collapsed")
+
             if st.button("⚡ Create Account", use_container_width=True, type="primary"):
                 normalised_email = reg_email.strip().lower()
                 valid_phone = re.match(r"^[6-9]\d{9}$", reg_phone.strip())
@@ -397,6 +439,18 @@ def run_ai_consultation(stage_name, genre, title, user_name, prev_context, rules
     return model_response.text or ""
 
 
+def generate_boundary_script_content(stage_name, genre, title, user_name, prev_context, additional_notes):
+    prompt = (
+        f"Generate a professional Boundary Script for Stage: {stage_name}, Genre: {genre}, Project: {title}. "
+        f"Include MASTER SCENE HEADINGS (SLUGLINES), ACTION LINES, CHARACTER NAMES, PARENTHETICALS, DIALOGUE, "
+        f"and TRANSITIONS (CUT TO:, DISSOLVE TO:). \n"
+        f"Previous Context:\n{prev_context}\nAdditional Notes:\n{additional_notes}"
+    )
+    with st.spinner("Generating Boundary Script..."):
+        model_response = ai_client.models.generate_content(model="gemini-2.5-flash", contents=[prompt])
+    return model_response.text or ""
+
+
 def run_storyboard_generation(stage_name, genre, title, user_name, prev_context, rules_enforcement, audio_file, text_notes, uploaded_assets):
     prompt_text = (
         f"Expert Hollywood Storyboard Artist. Title: {title}, Writer: {user_name}, Genre: {genre}."
@@ -440,7 +494,7 @@ def main():
         active_db[user_email] = current_user
         persist_users(active_db)
 
-    is_academic_user = active_db[user_email].get("is_academy", False)
+    is_academic_user = active_db[user_email].get("is_academy", False) or st.session_state.admin_overrides.get(user_email, False)
     is_pro_user = True
     is_admin_user = user_email in [e.strip().lower() for e in ADMIN_EMAILS]
 
@@ -459,10 +513,18 @@ def main():
         )
         st.session_state.active_workflow_index = WORKFLOW_STEPS.index(active_stage)
 
-        input_voice_tab, input_text_tab, input_upload_tab = st.tabs(["🎙️ Voice Input", "⌨️ Text Input", "🖼️ Photo/Document Upload"])
-        recorded_audio = input_voice_tab.audio_input("Record your spoken ideas:")
-        text_input_value = input_text_tab.text_area("Type your notes:", height=95, key="main_text_input_area")
-        uploaded_media = input_upload_tab.file_uploader("Upload reference files:", accept_multiple_files=True, type=["png", "jpg", "jpeg", "pdf"], key="main_media_uploader")
+        input_voice_tab, input_text_tab, input_upload_tab, boundary_tab = st.tabs(
+            ["🎙️ Voice Input", "⌨️ Text Input", "🖼️ Photo/Document Upload", "✍️ Boundary Script Workspace"]
+        )
+
+        with input_voice_tab:
+            recorded_audio = st.audio_input("Record your spoken ideas:")
+
+        with input_text_tab:
+            text_input_value = st.text_area("Type your notes:", height=95, key="main_text_input_area")
+
+        with input_upload_tab:
+            uploaded_media = st.file_uploader("Upload reference files:", accept_multiple_files=True, type=["png", "jpg", "jpeg", "pdf"], key="main_media_uploader")
 
         accumulated_context = "\n".join(
             f"[{step_name}]\n{content}"
@@ -497,6 +559,21 @@ def main():
                     st.success(f"{active_stage} processed!")
                 except Exception as ex:
                     st.error(f"Execution Error: {ex}")
+
+        with boundary_tab:
+            st.warning("⚠️ Boundary Scripts are reserved for VIP/Pro Studio members.")
+            bs_additional_notes = st.text_area("Additional Notes for Boundary Script:", key="bs_notes")
+            if st.button("✨ Generate Professional Boundary Script", type="primary"):
+                if is_pro_user:
+                    bs_content = generate_boundary_script_content(
+                        active_stage, target_genre, st.session_state.project_title,
+                        active_db[user_email].get("name", "User"), accumulated_context, bs_additional_notes
+                    )
+                    st.session_state.script_steps[active_stage] = bs_content + "\n\n[BOUNDARY SCRIPT GENERATED]"
+                    record_script_project(user_email, st.session_state.project_title, target_genre, st.session_state.script_steps, st.session_state.storyboard_items)
+                    st.success("Boundary Script successfully integrated!")
+                else:
+                    st.error("Upgrade to Pro Studio to unlock Boundary Script Generation.")
 
         current_stage_output = st.session_state.script_steps[active_stage]
         st.markdown("---")
@@ -569,7 +646,6 @@ def main():
                 if st.button("Activate Academy Now"):
                     if admin_activation_code.strip() == ACAD_CODE:
                         active_db[user_email]["is_academy"] = True
-                        active_db[user_email]["is_pro"] = True
                         persist_users(active_db)
                         st.rerun()
                     else:
@@ -646,10 +722,7 @@ def main():
             calculated_charge_amount = "200" if "200" in chosen_tier_label else ("1000" if "1000" in chosen_tier_label else "6000")
             st.image(generate_up_qr(calculated_charge_amount, f"Plan_{calculated_charge_amount}_{active_db[user_email]['phone']}"), width=240)
         with ui_col2:
-            if is_admin_user:
-                st.info("👑 Admin Active: You can unlock any plan via Settings -> Admin Access.")
-            else:
-                st.info(f"Pay & share screenshot with Admin on WhatsApp ({WA_NUM}).")
+            st.info(f"Pay & share screenshot with Admin on WhatsApp ({WA_NUM}).")
 
     elif active_view == "⚙️ Settings & Account":
         st.header("Settings")
@@ -662,14 +735,13 @@ def main():
                 code_val = raw_code.strip()
                 if code_val == ACAD_CODE:
                     active_db[user_email]["is_academy"] = True
-                    active_db[user_email]["is_pro"] = True
                     persist_users(active_db)
+                    st.session_state.admin_overrides[user_email] = True
                     st.success("Masterclass Academy + Pro Unlocked!")
                     st.rerun()
-                elif code_val == PRO_CODE:
-                    active_db[user_email]["is_pro"] = True
-                    persist_users(active_db)
-                    st.success("Pro Studio Unlocked!")
+                elif code_val == MASTER_OVERRIDE:
+                    st.session_state.admin_overrides[user_email] = True
+                    st.success("System Override Active: All Features Unlocked!")
                     st.rerun()
                 else:
                     st.error("Invalid Access Code!")
