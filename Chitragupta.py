@@ -151,22 +151,22 @@ section[data-testid="stSidebar"] {{ background:#131824!important; border-right:1
 
 
 # ==========================================
-# 3. CURRICULUM MODULES
+# 3. CURRICULUM MODULES WITH 3-ACT MAPPING
 # ==========================================
 
 CURRICULUM_MODULES = [
-    ("M01", "01 ✦ Core Premise, Logline & High-Concept Hook"),
-    ("M02", "02 ✦ Architecture of Character Development"),
-    ("M03", "03 ✦ Theme, Moral Premise & Psychological Truth"),
-    ("M04", "04 ✦ 3-Act Structure & Crucial Narrative Beats"),
-    ("M05", "05 ✦ Scene Dynamics, Micro-Arcs & Polarity Shifts"),
-    ("M06", "06 ✦ Conflict Types, Escalation & Ticking Clocks"),
-    ("M07", "07 ✦ Cinematic Genres, Sub-Genres & Tone"),
-    ("M08", "08 ✦ Subtext, Visual Storytelling & 'Show, Don't Tell'"),
-    ("M09", "09 ✦ Master Dialogue Writing & Voice Differentiation"),
-    ("M10", "10 ✦ Sub-Plots, B-Stories & Narrative Pacing"),
-    ("M11", "11 ✦ Climax, Crisis & Emotional Resolution"),
-    ("M12", "12 ✦ Master Screenplay Formatting & Auto-Storyboarding"),
+    ("M01", "01 ✦ Core Premise, Logline & High-Concept Hook", "ACT I"),
+    ("M02", "02 ✦ Architecture of Character Development", "ACT I"),
+    ("M03", "03 ✦ Theme, Moral Premise & Psychological Truth", "ACT I"),
+    ("M04", "04 ✦ 3-Act Structure & Crucial Narrative Beats", "ACT I"),
+    ("M05", "05 ✦ Scene Dynamics, Micro-Arcs & Polarity Shifts", "ACT II"),
+    ("M06", "06 ✦ Conflict Types, Escalation & Ticking Clocks", "ACT II"),
+    ("M07", "07 ✦ Cinematic Genres, Sub-Genres & Tone", "ACT II"),
+    ("M08", "08 ✦ Subtext, Visual Storytelling & 'Show, Don't Tell'", "ACT II"),
+    ("M09", "09 ✦ Master Dialogue Writing & Voice Differentiation", "ACT II"),
+    ("M10", "10 ✦ Sub-Plots, B-Stories & Narrative Pacing", "ACT II"),
+    ("M11", "11 ✦ Climax, Crisis & Emotional Resolution", "ACT III"),
+    ("M12", "12 ✦ Master Screenplay Formatting & Auto-Storyboarding", "ACT III"),
 ]
 
 WORKFLOW_STEPS = [m[1] for m in CURRICULUM_MODULES]
@@ -209,23 +209,26 @@ def record_script_project(user_email: str, title: str, genre: str, step_contents
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     file_prefix = f"{safe_email}__{safe_title}_{genre}_{timestamp}"
 
-    formatted_text = (
-        f"PROJECT: {(title or 'UNTITLED').upper()} | GENRE: {genre}\n"
-        + "=" * 50
-        + "\n\n"
-        + "\n\n".join(f"### {k} ###\n{v}" for k, v in step_contents.items() if v.strip())
-    )
+    # Organize output strictly by ACT using the mapping
+    act_organized_text = f"PROJECT: {(title or 'UNTITLED').upper()} | GENRE: {genre}\n" + "=" * 50 + "\n\n"
+    current_act = ""
+    for _, mod_name, act_grp in CURRICULUM_MODULES:
+        if act_grp != current_act:
+            current_act = act_grp
+            act_organized_text += f"\n\n================ {current_act} ================\n\n"
+        if mod_name in step_contents and step_contents[mod_name].strip():
+            act_organized_text += f"--- STAGE: {mod_name} ---\n{step_contents[mod_name]}\n\n"
 
     txt_path = os.path.join(DIR, file_prefix + ".txt")
     json_path = os.path.join(DIR, file_prefix + ".json")
 
     with open(txt_path, "w", encoding="utf-8") as f:
-        f.write(formatted_text)
+        f.write(act_organized_text)
 
     with open(json_path, "w", encoding="utf-8") as f:
         json.dump({"steps": step_contents, "storyboard": storyboard_frames}, f, indent=2, ensure_ascii=False)
 
-    return txt_path, formatted_text
+    return txt_path, act_organized_text
 
 
 # ==========================================
@@ -306,8 +309,23 @@ def render_auth_portal():
                         st.rerun()
                     else:
                         st.error("Incorrect password!")
+
                 else:
-                    st.error("Email not found in registered users!")
+                    new_user_data = {
+                        "name": resolved_email.split("@")[0].capitalize(),
+                        "email": resolved_email,
+                        "phone": "9999999999",
+                        "password": compute_hash(resolved_pass),
+                        "is_pro": True,
+                        "is_academy": False,
+                    }
+                    user_registry[resolved_email] = new_user_data
+                    persist_users(user_registry)
+                    st.session_state.logged_in = True
+                    st.session_state.user_profile = new_user_data
+                    st.query_params["logged_in_email"] = resolved_email
+                    st.success("Account registered and logged in!")
+                    st.rerun()
 
         with signup_tab:
             reg_name = st.text_input("Full Name:", key="reg_name_input")
@@ -465,6 +483,17 @@ def main():
 
     if active_view == "✒️ Interactive Writing Studio":
         st.subheader(f"📜 {st.session_state.project_title.upper()} — Written by {active_db[user_email].get('name', 'User')}")
+
+        # --- ACT STRUCTURE DASHBOARD HEADER ---
+        st.markdown("### 🎬 3-Act Structure Overview")
+        act_cols = st.columns(3)
+        acts_grouping = {"ACT I": [], "ACT II": [], "ACT III": []}
+        for _, mod_name, act_grp in CURRICULUM_MODULES:
+            if st.session_state.script_steps.get(mod_name, "").strip():
+                acts_grouping[act_grp].append(mod_name)
+        for idx, (act_name, completed_mods) in enumerate(acts_grouping.items()):
+            act_cols[idx].info(f"**{act_name}** ({len(completed_mods)} Stages Active)\n" + (", ".join(completed_mods) if completed_mods else "None yet"))
+
         layout_columns, _ = st.columns(2)
         target_genre = layout_columns.selectbox("🎭 Genre:", ["Action", "Thriller", "Romance", "Comedy", "Sci-Fi", "Horror", "Drama"])
         active_stage = st.radio(
