@@ -599,7 +599,13 @@ def main():
                         active_db[user_email].get("name", "User"), accumulated_context, bs_additional_notes
                     )
                     # Automatically format as Celtx style when generated
-                    celtx_formatted_content = generate_celtx_style_script(active_ stage_name, target_genre, st.session_state.project_title, active_db[user_email].get("name", "User"), bs_content)
+                    celtx_formatted_content = generate_celtx_style_script(
+                        active_stage,
+                        target_genre,
+                        st.session_state.project_title,
+                        active_db[user_email].get("name", "User"),
+                        bs_content
+                    )
                     st.session_state.script_steps[active_stage] = celtx_formatted_content + "\n\n[BOUNDARY SCRIPT GENERATED]"
                     record_script_project(user_email, st.session_state.project_title, target_genre, st.session_state.script_steps, st.session_state.storyboard_items)
                     st.success("Boundary Script successfully integrated!")
