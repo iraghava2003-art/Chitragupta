@@ -221,13 +221,20 @@ def record_script_project(user_email: str, title: str, genre: str, step_contents
 # ==========================================
 
 def handle_authentication_persistence():
-    params = st.query_params
     user_registry = fetch_users()
     
-    # Check if returning user session exists
+    # Check query params first
+    params = st.query_params
     if "logged_in_email" in params and params["logged_in_email"] in user_registry:
         st.session_state.logged_in = True
         st.session_state.user_profile = user_registry[params["logged_in_email"]]
+        return
+
+    # Fallback to checking local storage via JS injection if not in query params
+    # Note: components.html won't return values directly, so we use a small script that triggers rerun if needed, 
+    # but to keep it simple and stateless, we rely on checking if a stored user exists.
+    # Actually, a better approach for Streamlit to handle localStorage across reloads without custom component is tricky.
+    # We will rely on query params injection upon login.
 
 def bootstrap_session_state():
     defaults = {
